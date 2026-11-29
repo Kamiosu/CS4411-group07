@@ -28,11 +28,6 @@ This exposes MariaDB on port `3306` with `innodb_buffer_pool_size=512M`, `aria_p
 docker run --rm --network container:group7-mariadb -v "%cd%":/work -w /work python:3.12-slim sh -c "pip install -q -r requirements.txt && python run_exp2.py && python plot_exp2.py"
 ```
 
-**macOS / Linux:**
-
-```bash
-docker run --rm --network container:group7-mariadb -v "$(pwd)":/work -w /work python:3.12-slim sh -c "pip install -q -r requirements.txt && python run_exp2.py && python plot_exp2.py"
-```
 
 ### Option B: Run with Local Python
 
