@@ -1,0 +1,10 @@
+{
+  "mariadb_version": "12.3.4-MariaDB-ubu2404",
+  "innodb_buffer_pool_size": 536870912,
+  "aria_pagecache_buffer_size": 268435456,
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "processor": "",
+  "cpu_count": 12,
+  "python_version": "3.12.16",
+  "timestamp_utc": "2026-11-29T07:34:09Z"
+}
