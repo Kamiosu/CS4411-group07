@@ -1,0 +1,67 @@
+---
+title: "Experiment 2: Transactions and Locking (InnoDB vs. Aria)"
+subtitle: "CS 4411/9538 Databases II — Group 7 — MariaDB Benchmark Laboratory"
+author: "Sean Kenyon"
+format:
+  html:
+    toc: true
+    theme: cosmo
+    code-fold: true
+execute:
+  echo: false
+---
+
+## Research Question & Architectural Context
+
+How does storage-engine locking granularity and transactional architecture affect concurrency, consistency, and failure recovery in MariaDB 12.3?
+
+- **InnoDB** uses B+ tree clustered storage, MVCC (Multi-Version Concurrency Control), row-level locking, undo/redo logging for full ACID rollback, and automatic deadlock detection.
+- **Aria** (`TRANSACTIONAL=1`) uses table-level locking and write-ahead logging for crash safety, but does **not** support multi-statement transaction rollback.
+
+## Environment
+
+```{python}
+import json, pandas as pd
+from pathlib import Path
+
+res = Path("results")
+meta = json.loads((res / "env_metadata.json").read_text())
+pd.DataFrame([meta]).T.rename(columns={0: "Value"})
+```
+
+## 2A. Concurrent Disjoint-Row Updates
+
+```{python}
+df_conc = pd.read_csv(res / "concurrency_results.csv")
+df_conc
+```
+
+![](results/fig1_throughput_vs_clients.png)
+
+![](results/fig2_latency_p95_vs_clients.png)
+
+![](results/fig3_lock_waits.png)
+
+## 2B. Rollback After Intentional Failure
+
+```{python}
+df_rb = pd.read_csv(res / "rollback_results.csv")
+df_rb
+```
+
+## 2C. InnoDB Isolation Levels
+
+```{python}
+df_iso = pd.read_csv(res / "isolation_results.csv")
+df_iso
+```
+
+## 2D. Deliberate Deadlock Induction (InnoDB)
+
+```{python}
+dl = json.loads((res / "deadlock_results.json").read_text())
+print("Deadlock detected:", dl["deadlock_detected"])
+print(json.dumps(dl["transactions"], indent=2))
+print("\n--- SHOW ENGINE INNODB STATUS (excerpt) ---\n")
+print(dl["innodb_status_excerpt"][:1800])
+```

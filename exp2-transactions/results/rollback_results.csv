@@ -1,0 +1,3 @@
+engine,acc1_before,acc2_before,sum_before,acc1_after_rollback,acc2_after_rollback,sum_after_rollback,rollback_preserved_invariant
+InnoDB,1000.0,1000.0,2000.0,1000.0,1000.0,2000.0,True
+Aria,1000.0,1000.0,2000.0,750.0,1000.0,1750.0,False

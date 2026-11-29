@@ -1,0 +1,30 @@
+[
+  {
+    "engine": "InnoDB",
+    "acc1_before": 1000.0,
+    "acc2_before": 1000.0,
+    "sum_before": 2000.0,
+    "acc1_after_rollback": 1000.0,
+    "acc2_after_rollback": 1000.0,
+    "sum_after_rollback": 2000.0,
+    "rollback_preserved_invariant": true,
+    "mariadb_warnings": []
+  },
+  {
+    "engine": "Aria",
+    "acc1_before": 1000.0,
+    "acc2_before": 1000.0,
+    "sum_before": 2000.0,
+    "acc1_after_rollback": 750.0,
+    "acc2_after_rollback": 1000.0,
+    "sum_after_rollback": 1750.0,
+    "rollback_preserved_invariant": false,
+    "mariadb_warnings": [
+      {
+        "Level": "Warning",
+        "Code": 1196,
+        "Message": "Some non-transactional changed tables couldn't be rolled back"
+      }
+    ]
+  }
+]

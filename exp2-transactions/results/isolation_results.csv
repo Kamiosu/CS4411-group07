@@ -1,0 +1,5 @@
+isolation_level,dirty_read_observed,dirty_read_detail,non_repeatable_read_observed,non_repeatable_read_detail
+READ UNCOMMITTED,True,read val=999,True,"first=100, second=200"
+READ COMMITTED,False,read val=100,True,"first=100, second=200"
+REPEATABLE READ,False,read val=100,False,"first=100, second=100"
+SERIALIZABLE,False,blocked by shared lock (1205),False,writer blocked by T1 lock (1205)
