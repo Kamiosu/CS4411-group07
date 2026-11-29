@@ -1,0 +1,371 @@
+{
+  "steps": [
+    {
+      "join_preparation": {
+        "select_id": 1,
+        "steps": [
+          {
+            "expanded_query": "select count(0) AS `COUNT(*)`,sum(o.amount) AS `SUM(o.amount)` from (customers c join orders o on(o.customer_id = c.`id`)) where c.tier = 'platinum' and o.order_date >= '2025-01-01'"
+          }
+        ]
+      }
+    },
+    {
+      "join_optimization": {
+        "select_id": 1,
+        "steps": [
+          {
+            "condition_processing": {
+              "condition": "WHERE",
+              "original_condition": "c.tier = 'platinum' and o.order_date >= '2025-01-01' and o.customer_id = c.`id`",
+              "steps": [
+                {
+                  "transformation": "equality_propagation",
+                  "resulting_condition": "c.tier = 'platinum' and o.order_date >= '2025-01-01' and multiple equal(o.customer_id, c.`id`)"
+                },
+                {
+                  "transformation": "constant_propagation",
+                  "resulting_condition": "c.tier = 'platinum' and o.order_date >= '2025-01-01' and multiple equal(o.customer_id, c.`id`)"
+                },
+                {
+                  "transformation": "trivial_condition_removal",
+                  "resulting_condition": "c.tier = 'platinum' and o.order_date >= '2025-01-01' and multiple equal(o.customer_id, c.`id`)"
+                }
+              ]
+            }
+          },
+          {
+            "ref_optimizer_key_uses": [
+              {
+                "table": "c",
+                "index": "PRIMARY",
+                "field": "id",
+                "equals": "o.customer_id",
+                "null_rejecting": false
+              },
+              {
+                "table": "o",
+                "index": "idx_customer",
+                "field": "customer_id",
+                "equals": "c.`id`",
+                "null_rejecting": false
+              }
+            ]
+          },
+          {
+            "rows_estimation": [
+              {
+                "selectivity_for_indexes": [],
+                "selectivity_for_columns": [],
+                "cond_selectivity": 1
+              },
+              {
+                "table": "c",
+                "table_scan": {
+                  "rows": 99894,
+                  "read_cost": 13.3978584,
+                  "read_and_compare_cost": 16.5944664
+                }
+              },
+              {
+                "table": "o",
+                "range_analysis": {
+                  "table_scan": {
+                    "rows": 997296,
+                    "cost": 165.3362356
+                  },
+                  "potential_range_indexes": [
+                    {
+                      "index": "PRIMARY",
+                      "usable": false,
+                      "cause": "not applicable"
+                    },
+                    {
+                      "index": "idx_customer",
+                      "usable": false,
+                      "cause": "not applicable"
+                    },
+                    {
+                      "index": "idx_status",
+                      "usable": false,
+                      "cause": "not applicable"
+                    },
+                    {
+                      "index": "idx_date",
+                      "usable": true,
+                      "key_parts": ["order_date", "id"]
+                    }
+                  ],
+                  "setup_range_conditions": [],
+                  "analyzing_range_alternatives": {
+                    "range_scan_alternatives": [
+                      {
+                        "index": "idx_date",
+                        "ranges": ["(2025-01-01) <= (order_date)"],
+                        "rowid_ordered": false,
+                        "using_mrr": false,
+                        "index_only": false,
+                        "rows": 753918,
+                        "cost": 751.991485,
+                        "chosen": false,
+                        "cause": "cost"
+                      }
+                    ],
+                    "analyzing_roworder_intersect": {
+                      "cause": "too few roworder scans"
+                    }
+                  },
+                  "group_index_range": {
+                    "chosen": false,
+                    "cause": "not single_table"
+                  }
+                }
+              },
+              {
+                "selectivity_for_indexes": [
+                  {
+                    "index_name": "idx_date",
+                    "selectivity_from_index": 0.755962122
+                  }
+                ],
+                "selectivity_for_columns": [],
+                "cond_selectivity": 0.755962122
+              }
+            ]
+          },
+          {
+            "table_dependencies": [
+              {
+                "table": "c",
+                "row_may_be_null": false,
+                "map_bit": 0,
+                "depends_on_map_bits": []
+              },
+              {
+                "table": "o",
+                "row_may_be_null": false,
+                "map_bit": 1,
+                "depends_on_map_bits": []
+              }
+            ]
+          },
+          {
+            "considered_execution_plans": [
+              {
+                "plan_prefix": "",
+                "get_costs_for_tables": [
+                  {
+                    "best_access_path": {
+                      "table": "c",
+                      "plan_details": {
+                        "record_count": 1
+                      },
+                      "considered_access_paths": [
+                        {
+                          "access_type": "scan",
+                          "rows": 99894,
+                          "rows_after_filter": 99894,
+                          "rows_out": 99894,
+                          "cost": 16.5944664,
+                          "index_only": false,
+                          "chosen": true
+                        }
+                      ],
+                      "chosen_access_method": {
+                        "type": "scan",
+                        "rows_read": 99894,
+                        "rows_out": 99894,
+                        "cost": 16.5944664,
+                        "uses_join_buffering": false
+                      }
+                    }
+                  },
+                  {
+                    "best_access_path": {
+                      "table": "o",
+                      "plan_details": {
+                        "record_count": 1
+                      },
+                      "considered_access_paths": [
+                        {
+                          "access_type": "scan",
+                          "rows": 997296,
+                          "rows_after_filter": 753918,
+                          "rows_out": 753918,
+                          "cost": 165.3362356,
+                          "index_only": false,
+                          "chosen": true
+                        }
+                      ],
+                      "chosen_access_method": {
+                        "type": "scan",
+                        "rows_read": 753918,
+                        "rows_out": 753918,
+                        "cost": 165.3362356,
+                        "uses_join_buffering": false
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "plan_prefix": "",
+                "table": "c",
+                "rows_for_plan": 99894,
+                "cost_for_plan": 16.5944664,
+                "rest_of_plan": [
+                  {
+                    "plan_prefix": "c",
+                    "get_costs_for_tables": [
+                      {
+                        "best_access_path": {
+                          "table": "o",
+                          "plan_details": {
+                            "record_count": 99894
+                          },
+                          "considered_access_paths": [
+                            {
+                              "access_type": "ref",
+                              "index": "idx_customer",
+                              "rows": 17,
+                              "cost": 1772.826419,
+                              "chosen": true
+                            },
+                            {
+                              "access_type": "scan_with_join_cache",
+                              "rows": 997296,
+                              "rows_after_filter": 753918,
+                              "rows_out": 17,
+                              "cost": 6996850.536,
+                              "cost_without_join_buffer": 16251206.62,
+                              "index_only": false,
+                              "chosen": false
+                            }
+                          ],
+                          "chosen_access_method": {
+                            "type": "ref",
+                            "index": "idx_customer",
+                            "rows_read": 17,
+                            "rows_out": 17,
+                            "cost": 1772.826419,
+                            "uses_join_buffering": false
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "plan_prefix": "c",
+                    "table": "o",
+                    "rows_for_plan": 1698198,
+                    "cost_for_plan": 1789.420886,
+                    "pushdown_cond_selectivity": 0.755962122,
+                    "filtered": 75.59621216,
+                    "rows_out": 12.85135607,
+                    "selectivity": 0.755962122,
+                    "estimated_join_cardinality": 1283773.363
+                  }
+                ]
+              },
+              {
+                "plan_prefix": "",
+                "table": "o",
+                "rows_for_plan": 753918,
+                "cost_for_plan": 165.3362356,
+                "rest_of_plan": [
+                  {
+                    "plan_prefix": "o",
+                    "get_costs_for_tables": [
+                      {
+                        "best_access_path": {
+                          "table": "c",
+                          "plan_details": {
+                            "record_count": 753918
+                          },
+                          "considered_access_paths": [
+                            {
+                              "access_type": "eq_ref",
+                              "index": "PRIMARY",
+                              "rows": 1,
+                              "cost": 674.6235935,
+                              "chosen": true
+                            },
+                            {
+                              "access_type": "scan_with_join_cache",
+                              "rows": 99894,
+                              "rows_after_filter": 99894,
+                              "rows_out": 1,
+                              "cost": 6994530.346,
+                              "cost_without_join_buffer": 12292851.01,
+                              "index_only": false,
+                              "chosen": false
+                            }
+                          ],
+                          "chosen_access_method": {
+                            "type": "eq_ref",
+                            "index": "PRIMARY",
+                            "rows_read": 1,
+                            "rows_out": 1,
+                            "cost": 674.6235935,
+                            "uses_join_buffering": false
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "plan_prefix": "o",
+                    "table": "c",
+                    "rows_for_plan": 753918,
+                    "cost_for_plan": 839.9598291
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "best_join_order": ["o", "c"],
+            "rows": 753918,
+            "cost": 839.9598291
+          },
+          {
+            "substitute_best_equal": {
+              "condition": "WHERE",
+              "resulting_condition": "c.`id` = o.customer_id and c.tier = 'platinum' and o.order_date >= '2025-01-01'"
+            }
+          },
+          {
+            "attaching_conditions_to_tables": {
+              "attached_conditions_computation": [],
+              "attached_conditions_summary": [
+                {
+                  "table": "o",
+                  "attached_condition": "o.order_date >= '2025-01-01'"
+                },
+                {
+                  "table": "c",
+                  "attached_condition": "c.tier = 'platinum'"
+                }
+              ]
+            }
+          },
+          {
+            "make_join_readinfo": []
+          },
+          {
+            "prepare_sum_aggregators": {
+              "function": "count(0)",
+              "aggregator_type": "simple"
+            }
+          },
+          {
+            "prepare_sum_aggregators": {
+              "function": "sum(o.amount)",
+              "aggregator_type": "simple"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

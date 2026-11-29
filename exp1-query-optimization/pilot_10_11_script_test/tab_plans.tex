@@ -1,0 +1,36 @@
+\begin{tabular}{l l l r r}
+\toprule
+Query & Phase & Join order / access & Plan cost & Median time (ms) \\
+\midrule
+Q1 & P0 & orders (ALL) & 202,600.2 & 236.9 \\
+Q1 & P1 & orders (ALL) & 203,237.0 & 114.1 \\
+Q1 & P2 & orders (ALL) & 203,237.0 & 120.0 \\
+Q1 & P3 & orders (ALL) & 203,237.0 & 129.9 \\
+\addlinespace
+Q2 & P0 & orders (ALL) & 202,600.2 & 132.7 \\
+Q2 & P1 & orders (ALL) & 203,237.0 & 128.9 \\
+Q2 & P2 & orders (ALL) & 203,237.0 & 134.9 \\
+Q2 & P3 & orders (ALL) & 203,237.0 & 137.7 \\
+\addlinespace
+Q3a & P0 & orders (ref) & 2,312.4 & 4.8 \\
+Q3a & P1 & orders (ref) & 2,312.4 & 4.1 \\
+Q3a & P2 & orders (ref) & 2,312.4 & 5.6 \\
+Q3a & P3 & orders (ref) & 2,312.4 & 4.3 \\
+\addlinespace
+Q3b & P0 & orders (ALL) & 202,600.2 & 184.6 \\
+Q3b & P1 & orders (ALL) & 203,237.0 & 377.3 \\
+Q3b & P2 & orders (ALL) & 203,237.0 & 200.0 \\
+Q3b & P3 & orders (ALL) & 203,237.0 & 215.1 \\
+\addlinespace
+Q4 & P0 & c (ALL) $\rightarrow$ o (ref) & 1,440,152.4 & 1,889.4 \\
+Q4 & P1 & o (ALL) $\rightarrow$ c (eq\_ref) & 205,393.0 & 154.2 \\
+Q4 & P2 & o (ALL) $\rightarrow$ c (eq\_ref) & 205,393.0 & 572.0 \\
+Q4 & P3 & o (ALL) $\rightarrow$ c (eq\_ref) & 425,168.6 & 376.8 \\
+\addlinespace
+Q5 & P0 & o (ALL) $\rightarrow$ c (eq\_ref) & 800,689.8 & 1,109.6 \\
+Q5 & P1 & c (ALL) $\rightarrow$ o (ref) & 30,396.6 & 24.1 \\
+Q5 & P2 & c (ALL) $\rightarrow$ o (ref) & 30,396.6 & 36.4 \\
+Q5 & P3 & c (ALL) $\rightarrow$ o (ref) & 30,396.6 & 37.5 \\
+\addlinespace
+\bottomrule
+\end{tabular}

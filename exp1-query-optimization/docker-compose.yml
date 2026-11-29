@@ -1,0 +1,12 @@
+# MariaDB 12.3 LTS for Experiment 1.  Start with:  docker compose up -d
+services:
+  mariadb:
+    image: mariadb:12.3
+    container_name: exp1-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+    command:
+      - --local-infile=1               # the runner loads CSVs with LOAD DATA LOCAL INFILE
+      - --innodb-buffer-pool-size=2G   # whole data set fits in memory (warm runs)
+    ports:
+      - "3306:3306"

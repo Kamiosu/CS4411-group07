@@ -1,0 +1,1071 @@
+{
+  "environment": {
+    "version": "10.11.14-MariaDB-0ubuntu0.24.04.1",
+    "version_comment": "Ubuntu 24.04",
+    "innodb_buffer_pool_size": 134217728,
+    "use_stat_tables": "PREFERABLY_FOR_QUERIES",
+    "optimizer_use_condition_selectivity": 4,
+    "histogram_size": 254,
+    "join_cache_level": 2,
+    "join_buffer_size": 262144,
+    "innodb_stats_persistent": 1,
+    "innodb_stats_persistent_sample_pages": 20
+  },
+  "analyze_seconds": [
+    2.070779550999987,
+    3.397640777999868
+  ],
+  "drift_rows_changed": 99898,
+  "part_a": [
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 996816.0,
+          "filtered": 100.0,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 0.098,
+          "est_out": 996816.0,
+          "act_out": 980.0,
+          "q_error": 1017.1591836734694
+        }
+      ],
+      "est_result": 996816.0,
+      "act_result": 980.0,
+      "q_error": 1017.1591836734694,
+      "cost": 202600.199,
+      "r_total_time_ms": 0.045344754,
+      "join_type": null,
+      "phase": "P0",
+      "query": "Q1",
+      "times_ms": [
+        247.05031899998176,
+        236.89274100001967,
+        137.79172700014897
+      ],
+      "median_ms": 236.89274100001967
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 996816.0,
+          "filtered": 100.0,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 0.2512,
+          "est_out": 996816.0,
+          "act_out": 2511.9999999999995,
+          "q_error": 396.8216560509555
+        }
+      ],
+      "est_result": 996816.0,
+      "act_result": 2511.9999999999995,
+      "q_error": 396.8216560509555,
+      "cost": 202600.199,
+      "r_total_time_ms": 0.021749619,
+      "join_type": null,
+      "phase": "P0",
+      "query": "Q2",
+      "times_ms": [
+        132.65205300012894,
+        137.61568199993235,
+        132.3527209999611
+      ],
+      "median_ms": 132.65205300012894
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ref",
+          "key": "idx_status",
+          "rows": 1921.0,
+          "filtered": 100.0,
+          "r_loops": 1,
+          "r_rows": 1921,
+          "r_filtered": 100,
+          "est_out": 1921.0,
+          "act_out": 1921.0,
+          "q_error": 1.0
+        }
+      ],
+      "est_result": 1921.0,
+      "act_result": 1921.0,
+      "q_error": 1.0,
+      "cost": 2312.402621,
+      "r_total_time_ms": 0.046758441,
+      "join_type": null,
+      "phase": "P0",
+      "query": "Q3a",
+      "times_ms": [
+        6.089012999836996,
+        4.774424000061117,
+        4.317192999906183
+      ],
+      "median_ms": 4.774424000061117
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 996816.0,
+          "filtered": 50.0,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 90.0532,
+          "est_out": 498408.0,
+          "act_out": 900532.0,
+          "q_error": 1.8068169050256015
+        }
+      ],
+      "est_result": 498408.0,
+      "act_result": 900532.0,
+      "q_error": 1.8068169050256015,
+      "cost": 202600.199,
+      "r_total_time_ms": 0.078384805,
+      "join_type": null,
+      "phase": "P0",
+      "query": "Q3b",
+      "times_ms": [
+        186.36168600005476,
+        184.61191500000496,
+        181.9028800000524
+      ],
+      "median_ms": 184.61191500000496
+    },
+    {
+      "join_order": [
+        "c",
+        "o"
+      ],
+      "tables": [
+        {
+          "table": "c",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 99982.0,
+          "filtered": 100.0,
+          "r_loops": 1,
+          "r_rows": 100000,
+          "r_filtered": 95.051,
+          "est_out": 99982.0,
+          "act_out": 95051.0,
+          "q_error": 1.0518774131781885
+        },
+        {
+          "table": "o",
+          "access_type": "ref",
+          "key": "idx_customer",
+          "rows": 6.0,
+          "filtered": 100.0,
+          "r_loops": 95051,
+          "r_rows": 10.24475282,
+          "r_filtered": 0.097661264,
+          "est_out": 6.0,
+          "act_out": 0.010005155097687646,
+          "q_error": 6.0
+        }
+      ],
+      "est_result": 599892.0,
+      "act_result": 950.9999971903085,
+      "q_error": 630.8012636933302,
+      "cost": 1440152.378628,
+      "r_total_time_ms": 0.083316981,
+      "join_type": null,
+      "phase": "P0",
+      "query": "Q4",
+      "times_ms": [
+        1889.4076520000453,
+        2002.7131989997997,
+        1816.0576759999003
+      ],
+      "median_ms": 1889.4076520000453
+    },
+    {
+      "join_order": [
+        "o",
+        "c"
+      ],
+      "tables": [
+        {
+          "table": "o",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 996816.0,
+          "filtered": 50.0,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 49.3059,
+          "est_out": 498408.0,
+          "act_out": 493059.0,
+          "q_error": 1.0108486002689334
+        },
+        {
+          "table": "c",
+          "access_type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": 1.0,
+          "filtered": 100.0,
+          "r_loops": 493059,
+          "r_rows": 1,
+          "r_filtered": 0.332211764,
+          "est_out": 1.0,
+          "act_out": 0.0033221176400000003,
+          "q_error": 1.0
+        }
+      ],
+      "est_result": 498408.0,
+      "act_result": 1638.0000014607601,
+      "q_error": 304.2783880070343,
+      "cost": 800689.799,
+      "r_total_time_ms": 0.078619307,
+      "join_type": null,
+      "phase": "P0",
+      "query": "Q5",
+      "times_ms": [
+        1109.5609110000169,
+        1147.726982999984,
+        940.3666450000401
+      ],
+      "median_ms": 1109.5609110000169
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 0.097999997,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 0.098,
+          "est_out": 979.9999700000001,
+          "act_out": 980.0,
+          "q_error": 1.0000000306122458
+        }
+      ],
+      "est_result": 979.9999700000001,
+      "act_result": 980.0,
+      "q_error": 1.0000000306122458,
+      "cost": 203236.999,
+      "r_total_time_ms": 0.041308643,
+      "join_type": null,
+      "phase": "P1",
+      "query": "Q1",
+      "times_ms": [
+        114.06496500012508,
+        126.96972699995968,
+        112.05199300002278
+      ],
+      "median_ms": 114.06496500012508
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 0.741835237,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 0.2512,
+          "est_out": 7418.35237,
+          "act_out": 2511.9999999999995,
+          "q_error": 2.9531657523885353
+        }
+      ],
+      "est_result": 7418.35237,
+      "act_result": 2511.9999999999995,
+      "q_error": 2.9531657523885353,
+      "cost": 203236.999,
+      "r_total_time_ms": 0.054487487,
+      "join_type": null,
+      "phase": "P1",
+      "query": "Q2",
+      "times_ms": [
+        130.90254900021137,
+        128.9409359999354,
+        128.21356999984346
+      ],
+      "median_ms": 128.9409359999354
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ref",
+          "key": "idx_status",
+          "rows": 1921.0,
+          "filtered": 100.0,
+          "r_loops": 1,
+          "r_rows": 1921,
+          "r_filtered": 100,
+          "est_out": 1921.0,
+          "act_out": 1921.0,
+          "q_error": 1.0
+        }
+      ],
+      "est_result": 1921.0,
+      "act_result": 1921.0,
+      "q_error": 1.0,
+      "cost": 2312.402621,
+      "r_total_time_ms": 0.069608124,
+      "join_type": null,
+      "phase": "P1",
+      "query": "Q3a",
+      "times_ms": [
+        4.612611000084144,
+        4.140386000017315,
+        3.2391299998835166
+      ],
+      "median_ms": 4.140386000017315
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 49.85680008,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 90.0532,
+          "est_out": 498568.0008,
+          "act_out": 900532.0,
+          "q_error": 1.806237060050004
+        }
+      ],
+      "est_result": 498568.0008,
+      "act_result": 900532.0,
+      "q_error": 1.806237060050004,
+      "cost": 203236.999,
+      "r_total_time_ms": 0.032030547,
+      "join_type": null,
+      "phase": "P1",
+      "query": "Q3b",
+      "times_ms": [
+        377.7297390001877,
+        372.82218399991507,
+        377.25477000003593
+      ],
+      "median_ms": 377.25477000003593
+    },
+    {
+      "join_order": [
+        "o",
+        "c"
+      ],
+      "tables": [
+        {
+          "table": "o",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 0.097999997,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 0.098,
+          "est_out": 979.9999700000001,
+          "act_out": 980.0,
+          "q_error": 1.0000000306122458
+        },
+        {
+          "table": "c",
+          "access_type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": 1.0,
+          "filtered": 95.0510025,
+          "r_loops": 980,
+          "r_rows": 1,
+          "r_filtered": 97.04081633,
+          "est_out": 0.9505100249999999,
+          "act_out": 0.9704081633,
+          "q_error": 1.0
+        }
+      ],
+      "est_result": 931.4997959846993,
+      "act_result": 951.000000034,
+      "q_error": 1.0209342010952207,
+      "cost": 205392.999,
+      "r_total_time_ms": 0.119151042,
+      "join_type": null,
+      "phase": "P1",
+      "query": "Q4",
+      "times_ms": [
+        176.143619999948,
+        154.1863079999075,
+        153.69985500001349
+      ],
+      "median_ms": 154.1863079999075
+    },
+    {
+      "join_order": [
+        "c",
+        "o"
+      ],
+      "tables": [
+        {
+          "table": "c",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 100000.0,
+          "filtered": 0.526000023,
+          "r_loops": 1,
+          "r_rows": 100000,
+          "r_filtered": 0.526,
+          "est_out": 526.000023,
+          "act_out": 526.0,
+          "q_error": 1.0000000437262357
+        },
+        {
+          "table": "o",
+          "access_type": "ref",
+          "key": "idx_customer",
+          "rows": 15.0,
+          "filtered": 49.85680008,
+          "r_loops": 526,
+          "r_rows": 6.262357414,
+          "r_filtered": 49.72677596,
+          "est_out": 7.478520012000001,
+          "act_out": 3.1140684410742296,
+          "q_error": 2.401527183333263
+        }
+      ],
+      "est_result": 3933.701698317961,
+      "act_result": 1638.0000000050447,
+      "q_error": 2.4015272883430074,
+      "cost": 30396.613821,
+      "r_total_time_ms": 0.152027132,
+      "join_type": null,
+      "phase": "P1",
+      "query": "Q5",
+      "times_ms": [
+        24.733679000064512,
+        24.132053999892378,
+        23.236269999870274
+      ],
+      "median_ms": 24.132053999892378
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 0.097999997,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 10.0878,
+          "est_out": 979.9999700000001,
+          "act_out": 100878.0,
+          "q_error": 102.93673784500217
+        }
+      ],
+      "est_result": 979.9999700000001,
+      "act_result": 100878.0,
+      "q_error": 102.93673784500217,
+      "cost": 203236.999,
+      "r_total_time_ms": 0.053461777,
+      "join_type": null,
+      "phase": "P2",
+      "query": "Q1",
+      "times_ms": [
+        128.74910100003945,
+        120.01848600016274,
+        117.64894500015544
+      ],
+      "median_ms": 120.01848600016274
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 0.741835237,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 0.2512,
+          "est_out": 7418.35237,
+          "act_out": 2511.9999999999995,
+          "q_error": 2.9531657523885353
+        }
+      ],
+      "est_result": 7418.35237,
+      "act_result": 2511.9999999999995,
+      "q_error": 2.9531657523885353,
+      "cost": 203236.999,
+      "r_total_time_ms": 0.060840023,
+      "join_type": null,
+      "phase": "P2",
+      "query": "Q2",
+      "times_ms": [
+        130.93918900017343,
+        134.85359100013738,
+        136.16428699992866
+      ],
+      "median_ms": 134.85359100013738
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ref",
+          "key": "idx_status",
+          "rows": 1921.0,
+          "filtered": 100.0,
+          "r_loops": 1,
+          "r_rows": 1921,
+          "r_filtered": 100,
+          "est_out": 1921.0,
+          "act_out": 1921.0,
+          "q_error": 1.0
+        }
+      ],
+      "est_result": 1921.0,
+      "act_result": 1921.0,
+      "q_error": 1.0,
+      "cost": 2312.402621,
+      "r_total_time_ms": 0.063910479,
+      "join_type": null,
+      "phase": "P2",
+      "query": "Q3a",
+      "times_ms": [
+        5.571245000055569,
+        6.542620000118404,
+        4.930800000011004
+      ],
+      "median_ms": 5.571245000055569
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 49.85680008,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 90.0532,
+          "est_out": 498568.0008,
+          "act_out": 900532.0,
+          "q_error": 1.806237060050004
+        }
+      ],
+      "est_result": 498568.0008,
+      "act_result": 900532.0,
+      "q_error": 1.806237060050004,
+      "cost": 203236.999,
+      "r_total_time_ms": 0.061736089,
+      "join_type": null,
+      "phase": "P2",
+      "query": "Q3b",
+      "times_ms": [
+        211.8210099999942,
+        200.01543500006846,
+        196.6646580001452
+      ],
+      "median_ms": 200.01543500006846
+    },
+    {
+      "join_order": [
+        "o",
+        "c"
+      ],
+      "tables": [
+        {
+          "table": "o",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 0.097999997,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 10.0878,
+          "est_out": 979.9999700000001,
+          "act_out": 100878.0,
+          "q_error": 102.93673784500217
+        },
+        {
+          "table": "c",
+          "access_type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": 1.0,
+          "filtered": 95.0510025,
+          "r_loops": 100878,
+          "r_rows": 1,
+          "r_filtered": 97.4811158,
+          "est_out": 0.9505100249999999,
+          "act_out": 0.974811158,
+          "q_error": 1.0
+        }
+      ],
+      "est_result": 931.4997959846993,
+      "act_result": 98336.999996724,
+      "q_error": 105.56846112110074,
+      "cost": 205392.999,
+      "r_total_time_ms": 0.072141894,
+      "join_type": null,
+      "phase": "P2",
+      "query": "Q4",
+      "times_ms": [
+        537.2785239999303,
+        572.0189429998754,
+        624.9963180000577
+      ],
+      "median_ms": 572.0189429998754
+    },
+    {
+      "join_order": [
+        "c",
+        "o"
+      ],
+      "tables": [
+        {
+          "table": "c",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 100000.0,
+          "filtered": 0.526000023,
+          "r_loops": 1,
+          "r_rows": 100000,
+          "r_filtered": 0.526,
+          "est_out": 526.000023,
+          "act_out": 526.0,
+          "q_error": 1.0000000437262357
+        },
+        {
+          "table": "o",
+          "access_type": "ref",
+          "key": "idx_customer",
+          "rows": 15.0,
+          "filtered": 49.85680008,
+          "r_loops": 526,
+          "r_rows": 6.262357414,
+          "r_filtered": 49.72677596,
+          "est_out": 7.478520012000001,
+          "act_out": 3.1140684410742296,
+          "q_error": 2.401527183333263
+        }
+      ],
+      "est_result": 3933.701698317961,
+      "act_result": 1638.0000000050447,
+      "q_error": 2.4015272883430074,
+      "cost": 30396.613821,
+      "r_total_time_ms": 0.107691883,
+      "join_type": null,
+      "phase": "P2",
+      "query": "Q5",
+      "times_ms": [
+        36.42898299995068,
+        35.5324429999655,
+        37.72434100005739
+      ],
+      "median_ms": 36.42898299995068
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 10.08780003,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 10.0878,
+          "est_out": 100878.00030000001,
+          "act_out": 100878.0,
+          "q_error": 1.0000000029738894
+        }
+      ],
+      "est_result": 100878.00030000001,
+      "act_result": 100878.0,
+      "q_error": 1.0000000029738894,
+      "cost": 203236.999,
+      "r_total_time_ms": 0.05288696,
+      "join_type": null,
+      "phase": "P3",
+      "query": "Q1",
+      "times_ms": [
+        129.86474800004544,
+        125.60778300007769,
+        133.5318690000804
+      ],
+      "median_ms": 129.86474800004544
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 0.741835237,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 0.2512,
+          "est_out": 7418.35237,
+          "act_out": 2511.9999999999995,
+          "q_error": 2.9531657523885353
+        }
+      ],
+      "est_result": 7418.35237,
+      "act_result": 2511.9999999999995,
+      "q_error": 2.9531657523885353,
+      "cost": 203236.999,
+      "r_total_time_ms": 0.050691599,
+      "join_type": null,
+      "phase": "P3",
+      "query": "Q2",
+      "times_ms": [
+        137.6764799999819,
+        140.24540199989133,
+        133.09102699986397
+      ],
+      "median_ms": 137.6764799999819
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ref",
+          "key": "idx_status",
+          "rows": 1921.0,
+          "filtered": 100.0,
+          "r_loops": 1,
+          "r_rows": 1921,
+          "r_filtered": 100,
+          "est_out": 1921.0,
+          "act_out": 1921.0,
+          "q_error": 1.0
+        }
+      ],
+      "est_result": 1921.0,
+      "act_result": 1921.0,
+      "q_error": 1.0,
+      "cost": 2312.402621,
+      "r_total_time_ms": 0.067358426,
+      "join_type": null,
+      "phase": "P3",
+      "query": "Q3a",
+      "times_ms": [
+        4.53798800003824,
+        4.279012000097282,
+        3.958433999969202
+      ],
+      "median_ms": 4.279012000097282
+    },
+    {
+      "join_order": [
+        "orders"
+      ],
+      "tables": [
+        {
+          "table": "orders",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 49.83280182,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 90.0532,
+          "est_out": 498328.0182,
+          "act_out": 900532.0,
+          "q_error": 1.8071068996938853
+        }
+      ],
+      "est_result": 498328.0182,
+      "act_result": 900532.0,
+      "q_error": 1.8071068996938853,
+      "cost": 203236.999,
+      "r_total_time_ms": 0.053717251,
+      "join_type": null,
+      "phase": "P3",
+      "query": "Q3b",
+      "times_ms": [
+        238.12799000006635,
+        215.12636400007068,
+        213.2648290000816
+      ],
+      "median_ms": 215.12636400007068
+    },
+    {
+      "join_order": [
+        "o",
+        "c"
+      ],
+      "tables": [
+        {
+          "table": "o",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 1000000.0,
+          "filtered": 10.08780003,
+          "r_loops": 1,
+          "r_rows": 1000000,
+          "r_filtered": 10.0878,
+          "est_out": 100878.00030000001,
+          "act_out": 100878.0,
+          "q_error": 1.0000000029738894
+        },
+        {
+          "table": "c",
+          "access_type": "eq_ref",
+          "key": "PRIMARY",
+          "rows": 1.0,
+          "filtered": 95.0510025,
+          "r_loops": 100878,
+          "r_rows": 1,
+          "r_filtered": 97.4811158,
+          "est_out": 0.9505100249999999,
+          "act_out": 0.974811158,
+          "q_error": 1.0
+        }
+      ],
+      "est_result": 95885.55058710302,
+      "act_result": 98336.999996724,
+      "q_error": 1.0255664111496556,
+      "cost": 425168.599,
+      "r_total_time_ms": 0.100922772,
+      "join_type": null,
+      "phase": "P3",
+      "query": "Q4",
+      "times_ms": [
+        341.04892599998493,
+        376.8115840000519,
+        382.83995000006144
+      ],
+      "median_ms": 376.8115840000519
+    },
+    {
+      "join_order": [
+        "c",
+        "o"
+      ],
+      "tables": [
+        {
+          "table": "c",
+          "access_type": "ALL",
+          "key": null,
+          "rows": 100000.0,
+          "filtered": 0.526000023,
+          "r_loops": 1,
+          "r_rows": 100000,
+          "r_filtered": 0.526,
+          "est_out": 526.000023,
+          "act_out": 526.0,
+          "q_error": 1.0000000437262357
+        },
+        {
+          "table": "o",
+          "access_type": "ref",
+          "key": "idx_customer",
+          "rows": 15.0,
+          "filtered": 49.83280182,
+          "r_loops": 526,
+          "r_rows": 6.262357414,
+          "r_filtered": 49.72677596,
+          "est_out": 7.474920273,
+          "act_out": 3.1140684410742296,
+          "q_error": 2.4003712231904095
+        }
+      ],
+      "est_result": 3931.808235521167,
+      "act_result": 1638.0000000050447,
+      "q_error": 2.4003713281496077,
+      "cost": 30396.613821,
+      "r_total_time_ms": 0.10973091,
+      "join_type": null,
+      "phase": "P3",
+      "query": "Q5",
+      "times_ms": [
+        35.5139959999633,
+        37.6182790000712,
+        37.4565669999356
+      ],
+      "median_ms": 37.4565669999356
+    }
+  ],
+  "part_b": [
+    {
+      "config": "Nested loop (no buffer)",
+      "join_cache_level": 0,
+      "join_buffer_size": 262144,
+      "join_order": [
+        "s",
+        "c"
+      ],
+      "access": [
+        "ALL",
+        "ALL"
+      ],
+      "join_type": null,
+      "cost": 412152396.999,
+      "times_ms": [],
+      "median_ms": null,
+      "note": "stopped after 30 s"
+    },
+    {
+      "config": "BNL, 256 KB buffer",
+      "join_cache_level": 2,
+      "join_buffer_size": 262144,
+      "join_order": [
+        "s",
+        "c"
+      ],
+      "access": [
+        "ALL",
+        "ALL"
+      ],
+      "join_type": "BNL",
+      "cost": 405004499.999,
+      "times_ms": [],
+      "median_ms": null,
+      "note": "stopped after 30 s"
+    },
+    {
+      "config": "BNL, 4 MB buffer",
+      "join_cache_level": 2,
+      "join_buffer_size": 4194304,
+      "join_order": [
+        "s",
+        "c"
+      ],
+      "access": [
+        "ALL",
+        "ALL"
+      ],
+      "join_type": "BNL",
+      "cost": 405004499.999,
+      "times_ms": [],
+      "median_ms": null,
+      "note": "stopped after 30 s"
+    },
+    {
+      "config": "BNLH (hash), 256 KB buffer",
+      "join_cache_level": 4,
+      "join_buffer_size": 262144,
+      "join_order": [
+        "s",
+        "c"
+      ],
+      "access": [
+        "ALL",
+        "hash_ALL"
+      ],
+      "join_type": "BNLH",
+      "cost": 405004499.999,
+      "times_ms": [
+        41.218968000066525,
+        45.59869099989555,
+        38.489480999942316
+      ],
+      "median_ms": 41.218968000066525,
+      "note": ""
+    },
+    {
+      "config": "BNLH (hash), 4 MB buffer",
+      "join_cache_level": 4,
+      "join_buffer_size": 4194304,
+      "join_order": [
+        "s",
+        "c"
+      ],
+      "access": [
+        "ALL",
+        "hash_ALL"
+      ],
+      "join_type": "BNLH",
+      "cost": 405004499.999,
+      "times_ms": [
+        38.827787000172975,
+        42.770119000124396,
+        30.013814000085404
+      ],
+      "median_ms": 38.827787000172975,
+      "note": ""
+    },
+    {
+      "config": "Index nested loop",
+      "join_cache_level": 2,
+      "join_buffer_size": 262144,
+      "join_order": [
+        "s",
+        "c"
+      ],
+      "access": [
+        "ALL",
+        "ref"
+      ],
+      "join_type": null,
+      "cost": 28448.976418,
+      "times_ms": [
+        38.13519300001644,
+        33.31648799985487,
+        31.19019800010392
+      ],
+      "median_ms": 33.31648799985487,
+      "note": ""
+    }
+  ]
+}

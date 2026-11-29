@@ -1,0 +1,12 @@
+\begin{tabular}{l l r r}
+\toprule
+Configuration & Plan & Plan cost & Median time (ms) \\
+\midrule
+Nested loop (no buffer) & s (ALL) $\rightarrow$ c (ALL) & 330,535.7 & 90,154.6\textsuperscript{*} \\
+BNL, 256 KB buffer & s (ALL) $\rightarrow$ c (ALL), BNL & 188,074.9 & 32,745.0\textsuperscript{*} \\
+BNL, 4 MB buffer & s (ALL) $\rightarrow$ c (ALL), BNL & 188,074.9 & 32,931.2\textsuperscript{*} \\
+BNLH (hash), 256 KB buffer & s (ALL) $\rightarrow$ c (hash\_ALL), BNLH & 23.1 & 13.5 \\
+BNLH (hash), 4 MB buffer & s (ALL) $\rightarrow$ c (hash\_ALL), BNLH & 23.1 & 8.3 \\
+Index nested loop & s (ALL) $\rightarrow$ c (ref) & 23.2 & 7.9 \\
+\bottomrule
+\end{tabular}
