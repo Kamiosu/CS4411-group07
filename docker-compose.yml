@@ -1,0 +1,76 @@
+# Group 7: shared database servers for all five experiments.
+#
+# Start a server:   docker compose up -d --wait mariadb
+# Stop it:          docker compose stop mariadb
+# Wipe all data:    docker compose down -v
+#
+# When you benchmark, run ONE server at a time so they don't compete for the
+# machine. Server settings live in ./config. mariadb.cnf and mysql.cnf are
+# matched for Experiment 5: if you change one, tell William, because the other
+# has to change too.
+name: group7
+
+services:
+  # ---- Database servers ----------------------------------------------------
+
+  mariadb:                                # Experiments 1, 2, 3 and 5
+    image: mariadb:12.3
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: sbtest
+      MARIADB_USER: sbtest
+      MARIADB_PASSWORD: sbtest
+    ports:
+      - "3306:3306"                       # so you can connect from your laptop too
+    volumes:
+      - ./config/mariadb.cnf:/etc/mysql/conf.d/group7.cnf:ro
+      - mariadb_data:/var/lib/mysql
+      - mariadb_sock:/run/mysqld
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 30s
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  mysql:                                  # Experiment 5
+    image: mysql:9.7
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sbtest
+      MYSQL_USER: sbtest
+      MYSQL_PASSWORD: sbtest
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./config/mysql.cnf:/etc/mysql/conf.d/group7.cnf:ro
+      - mysql_data:/var/lib/mysql
+      - mysql_sock:/var/run/mysqld
+    healthcheck:
+      test: ["CMD", "mysql", "-h", "127.0.0.1", "-uroot", "-proot", "-e", "SELECT 1"]
+      start_period: 30s
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  # TODO (Kishore, Experiment 4): add a "columnstore" service here.
+  # TODO (Stanislav, Experiment 3): MyRocks is a plugin inside MariaDB; add
+  #      whatever it needs to the mariadb service above or to config/mariadb.cnf.
+
+  # ---- Experiment tools ----------------------------------------------------
+
+  exp5:                                   # William: MariaDB vs. MySQL benchmark
+    build: ./exp5-mariadb-vs-mysql/bench
+    profiles: ["tools"]                   # never started by "docker compose up"
+    volumes:
+      - ./exp5-mariadb-vs-mysql/scripts:/opt/exp5:ro
+      - ./exp5-mariadb-vs-mysql/results:/results
+      - mariadb_sock:/sock/mariadb
+      - mysql_sock:/sock/mysql
+    entrypoint: ["bash", "/opt/exp5/bench.sh"]
+
+volumes:
+  mariadb_data:
+  mariadb_sock:
+  mysql_data:
+  mysql_sock:

@@ -1,0 +1,37 @@
+# Experiment 5 settings for MariaDB 12.3.
+# Every setting here has a twin in mysql.cnf so both servers do the same work.
+# If you change one file, change the other.
+[mysqld]
+# Memory: the test data (about 0.5 GB) fits in memory, so we measure the
+# server software rather than the disk.
+innodb_buffer_pool_size = 1G
+innodb_log_buffer_size = 64M
+
+# Redo log size. MariaDB calls it innodb_log_file_size; MySQL calls it
+# innodb_redo_log_capacity.
+innodb_log_file_size = 1G
+
+# Full durability: every commit is flushed to disk (the default on both,
+# set explicitly so it shows up in the recorded settings).
+innodb_flush_log_at_trx_commit = 1
+
+# Background flushing speed. The two servers ship different defaults, so
+# both are set to the same value.
+innodb_io_capacity = 2000
+innodb_io_capacity_max = 4000
+
+# Adaptive hash index off on both, set explicitly.
+innodb_adaptive_hash_index = OFF
+
+# The binary log is off by default in MariaDB; mysql.cnf turns it off in
+# MySQL too, so neither server writes one.
+
+# Monitoring overhead off on both.
+performance_schema = OFF
+
+# Same character set and comparison rules on both.
+character-set-server = utf8mb4
+collation-server = utf8mb4_bin
+
+max_connections = 200
+skip-name-resolve

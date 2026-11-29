@@ -1,1 +1,49 @@
-# CS4411-group07
+# Right Engine, Right Table: MariaDB's Pluggable Storage Architecture
+
+Group 7, COMPSCI 4411/9538 (Databases II), Western University, Fall 2026.
+Terence Jiang, Sean Kenyon, William Du, Kishore Piratheepan, Stanislav Rayevskiy.
+
+This repository holds everything needed to rerun the five experiments in our
+report: the database servers (Docker), each experiment's scripts, and its results.
+
+## What you need
+
+Docker Desktop (Windows or Mac) or Docker Engine (Linux). Every database and
+tool runs in a container, so nothing else needs installing.
+
+## The shared servers
+
+All servers are defined in `docker-compose.yml`, with their settings in `config/`.
+Run commands from this folder.
+
+| Server | Start it | Connect from your laptop |
+|---|---|---|
+| MariaDB 12.3 | `docker compose up -d --wait mariadb` | `127.0.0.1`, port 3306, user `sbtest`, password `sbtest` |
+| MySQL 9.7 | `docker compose up -d --wait mysql` | `127.0.0.1`, port 3307, user `sbtest`, password `sbtest` |
+| ColumnStore | to be added (Experiment 4) | |
+
+Stop a server with `docker compose stop mariadb` (or `mysql`). Wipe every
+database and start fresh with `docker compose down -v`.
+
+When you run a benchmark, start only the server you are testing, so two servers
+never compete for the same machine. If port 3306 or 3307 is already taken on
+your laptop (for example by a MySQL you installed), stop that first.
+
+## The experiments
+
+| # | Experiment | Engines | Owner | Folder |
+|---|---|---|---|---|
+| 1 | Query optimization | InnoDB | Terence Jiang | `exp1-query-optimization/` |
+| 2 | Transactions and locking | InnoDB, Aria | Sean Kenyon | `exp2-transactions/` |
+| 3 | Indexing and writes | InnoDB, Aria, MyRocks | Stanislav Rayevskiy | `exp3-indexing/` |
+| 4 | Analytical processing | InnoDB, ColumnStore | Kishore Piratheepan | `exp4-analytics/` |
+| 5 | MariaDB vs. MySQL | InnoDB on both | William Du | `exp5-mariadb-vs-mysql/` |
+
+Each folder has its own README with the exact steps to rerun that experiment.
+
+## Rules for the group
+
+- Put your scripts, and the results the report uses, in your own experiment folder.
+- Don't change `config/mariadb.cnf` or `config/mysql.cnf` without telling the
+  group: Experiment 5 depends on the two files matching.
+- Record the machine you ran on (CPU, RAM, disk) in your experiment's README.
