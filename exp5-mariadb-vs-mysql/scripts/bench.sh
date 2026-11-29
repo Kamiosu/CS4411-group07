@@ -84,9 +84,14 @@ echo "$VERSION" > "$RAW/version.txt"
 } > "$RAW/run_info.txt"
 
 log "Connected to $TARGET $VERSION"
+# innodb_io_capacity is 2000 only if our config file loaded (the defaults are
+# 200 in MariaDB and 10000 in MySQL). The buffer pool is no good for this check:
+# MySQL rounds it up to fit its pool instances, so 1 GB can show as 1.125 GB.
+io=$("${SQL[@]}" -Nse 'SELECT @@innodb_io_capacity')
 bp=$("${SQL[@]}" -Nse 'SELECT @@innodb_buffer_pool_size')
-if [[ "$bp" != "1073741824" ]]; then
-  log "WARNING: buffer pool is $bp bytes, not 1 GB. The config file in ./config was not loaded."
+log "Buffer pool: $(( bp / 1048576 )) MB"
+if [[ "$io" != "2000" ]]; then
+  log "WARNING: innodb_io_capacity is $io, not 2000. The config file in ./config was not loaded."
 fi
 
 # ---- Load the test data ----------------------------------------------------

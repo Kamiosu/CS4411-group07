@@ -59,8 +59,13 @@ the laptop and close other apps during the full run.
 ## Check before you trust the numbers
 
 - `raw/mariadb/version.txt` and `raw/mysql/version.txt` show the versions you expect.
-- In `raw/*/settings.txt`, `innodb_buffer_pool_size` is 1073741824 (1 GB) on both,
-  and `log_bin` is OFF on both. If not, the config file was not loaded.
+- In `raw/*/settings.txt`, `innodb_io_capacity` is 2000 and `log_bin` is OFF on
+  both. If not, the config file was not loaded.
+- `innodb_buffer_pool_size` is 1073741824 (1 GB) on MariaDB. MySQL may show a
+  little more, such as 1207959552 (1.125 GB), because it rounds the buffer pool
+  up to fit its pool instances, which depends on the CPU count. The test data
+  (about 0.5 GB) fits in either, so this doesn't affect the results; mention it
+  in the report.
 - `analyze` lists any result that varied more than 10% between runs. Rerun that server if there are many.
 
 ## Settings that differ by design
