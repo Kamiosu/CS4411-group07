@@ -77,4 +77,4 @@ the laptop and close other apps during the full run.
 
 ## Machine used for the reported results
 
-CPU: ___ · RAM: ___ · Disk: ___ · OS: ___
+CPU: Apple M4 Max, 14-core (14-inch MacBook Pro, 2024) · RAM: 36 GB · Disk: internal SSD · OS: macOS Golden Gate 27.0, with the Docker Desktop VM limited to 14 CPUs and 8 GB of memory
