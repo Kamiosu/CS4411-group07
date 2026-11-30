@@ -1,0 +1,14 @@
+Variable_name	Value
+character_set_server	utf8mb4
+collation_server	utf8mb4_bin
+innodb_adaptive_hash_index	OFF
+innodb_buffer_pool_size	1073741824
+innodb_flush_log_at_trx_commit	1
+innodb_io_capacity	2000
+innodb_io_capacity_max	4000
+innodb_log_buffer_size	67108864
+innodb_log_file_size	1073741824
+log_bin	OFF
+max_connections	200
+performance_schema	OFF
+version	12.3.4-MariaDB-ubu2404

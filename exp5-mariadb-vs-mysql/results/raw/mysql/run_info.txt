@@ -1,0 +1,6 @@
+server=mysql
+version=9.7.4
+started=2026-11-29T22:01:00+00:00
+duration=60 warmup=10 repeats=3
+tables=8 table_size=250000 threads=1 8 16
+workloads=oltp_read_only oltp_read_write oltp_update_non_index oltp_insert

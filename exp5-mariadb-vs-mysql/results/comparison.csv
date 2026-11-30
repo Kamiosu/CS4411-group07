@@ -1,0 +1,13 @@
+workload,clients,mariadb_tps,mysql_tps,tps_difference_pct,mariadb_p95_ms,mysql_p95_ms
+oltp_read_only,1,1438.94,1420.48,1.3,0.8,0.81
+oltp_read_only,8,7978.5,7109.8,12.2,1.47,1.52
+oltp_read_only,16,32324.44,31175.19,3.7,0.89,0.92
+oltp_read_write,1,1475.42,1081.07,36.5,0.75,1.04
+oltp_read_write,8,4635.57,5177.55,-10.5,2.07,2.14
+oltp_read_write,16,13313.37,12733.68,4.6,1.7,1.96
+oltp_update_non_index,1,9515.38,5362.37,77.4,0.13,0.24
+oltp_update_non_index,8,29316.4,23355.1,25.5,0.29,0.49
+oltp_update_non_index,16,26601.09,21417.88,24.2,0.47,1.73
+oltp_insert,1,8778.35,5491.1,59.9,0.13,0.19
+oltp_insert,8,20969.8,19846.56,5.7,0.29,0.48
+oltp_insert,16,24986.22,21287.89,17.4,0.46,1.76
