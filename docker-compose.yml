@@ -14,7 +14,10 @@ services:
   # ---- Database servers ----------------------------------------------------
 
   mariadb:                                # Experiments 1, 2, 3 and 5
-    image: mariadb:12.3
+    # image: mariadb:12.3
+    build:
+      context: ./exp3-indexing
+      target: database
     environment:
       MARIADB_ROOT_PASSWORD: root
       MARIADB_DATABASE: sbtest
