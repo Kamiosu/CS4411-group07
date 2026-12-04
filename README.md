@@ -14,7 +14,14 @@ tool runs in a container, so nothing else needs installing.
 ## The shared servers
 
 All servers are defined in `docker-compose.yml`, with their settings in `config/`.
-Run commands from this folder.
+Run commands from this folder. On first setup, or after changing the MariaDB
+Dockerfile or its initialization SQL, build and start the shared MariaDB service.
+
+```bash
+docker compose up -d --build --wait mariadb
+```
+
+For routine starts, use the commands below.
 
 | Server | Start it | Connect from your laptop |
 |---|---|---|
@@ -28,6 +35,27 @@ database and start fresh with `docker compose down -v`.
 When you run a benchmark, start only the server you are testing, so two servers
 never compete for the same machine. If port 3306 or 3307 is already taken on
 your laptop (for example by a MySQL you installed), stop that first.
+
+### Repair an existing MariaDB volume
+
+On first startup with a fresh volume, MariaDB creates the Experiment 3
+database, account, and MyRocks flush procedure automatically. If the notebook
+reports a missing database or a denied `benchmark_admin.flush_rocksdb` call,
+the volume may have been initialized before this setup ran.
+
+Build and start MariaDB using the first command above. Then open the MariaDB
+client from the repo root and enter the root password for your database.
+
+```bash
+docker compose exec mariadb mariadb -uroot -p
+```
+
+At the MariaDB prompt, apply the initialization script. It restores the lab
+password and procedure grant for `benchmark` and keeps the saved data.
+
+```sql
+SOURCE /docker-entrypoint-initdb.d/10-flush-rocksdb.sql
+```
 
 ## The experiments
 

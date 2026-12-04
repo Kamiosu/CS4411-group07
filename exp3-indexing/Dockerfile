@@ -1,4 +1,4 @@
-FROM mariadb:11.4.13-noble AS database
+FROM mariadb:12.3.4-noble AS database
 
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
