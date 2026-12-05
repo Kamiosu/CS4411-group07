@@ -170,7 +170,10 @@ def setup(a, cur):
     for stmt in text.split(";"):
         if stmt.strip():
             run(cur, stmt)
-    data = os.path.abspath(a.data)
+    # Forward slashes: inside a SQL string literal a Windows backslash is an
+    # escape character (C:\Users\... would lose its separators). Windows and
+    # the MySQL/MariaDB client both accept '/' as a path separator.
+    data = os.path.abspath(a.data).replace("\\", "/").replace("'", "''")
     run(cur, f"LOAD DATA LOCAL INFILE '{data}/customers.csv' INTO TABLE customers "
              "FIELDS TERMINATED BY ',' (id, name, region, tier, legacy_id)")
     run(cur, f"LOAD DATA LOCAL INFILE '{data}/orders.csv' INTO TABLE orders "

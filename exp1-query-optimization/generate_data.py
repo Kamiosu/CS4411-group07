@@ -41,7 +41,7 @@ def main():
     legacy = rng.permutation(n_c) + 1_000_000
 
     with open(os.path.join(a.out, "customers.csv"), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")   # LOAD DATA expects \n line ends
         for i in range(n_c):
             w.writerow([i + 1, f"customer_{i + 1}", c_region[i], c_tier[i], legacy[i]])
 
@@ -69,7 +69,7 @@ def main():
     start = date(2021, 1, 1)
 
     with open(os.path.join(a.out, "orders.csv"), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")   # LOAD DATA expects \n line ends
         for i in range(n_o):
             w.writerow([i + 1, o_cust[i], o_status[i], o_channel[i], o_amount[i],
                         (start + timedelta(days=int(o_day[i]))).isoformat()])
