@@ -6,10 +6,39 @@ Terence Jiang, Sean Kenyon, William Du, Kishore Piratheepan, Stanislav Rayevskiy
 This repository holds everything needed to rerun the five experiments in our
 report: the database servers (Docker), each experiment's scripts, and its results.
 
-## What you need
+## Download and install the required tools
 
-Docker Desktop (Windows or Mac) or Docker Engine (Linux). Every database and
-tool runs in a container, so nothing else needs installing.
+Install Docker to rerun any experiment. Install the other tools only if your experiment uses them. You can view the saved results without installing these tools.
+
+### Docker and Docker Compose
+
+- **Windows or macOS.** Download and install Docker Desktop for your operating system. It includes Docker Compose. [Docker Desktop installation](https://docs.docker.com/compose/install/#docker-desktop-recommended)
+- **Linux.** Install Docker Engine for your distribution, then install the Compose plugin. [Docker Engine installation](https://docs.docker.com/engine/install/) · [Compose plugin installation](https://docs.docker.com/compose/install/linux/)
+
+Start Docker Desktop or the Docker Engine service, then check the installation:
+
+```sh
+docker info
+docker compose version
+```
+
+The project uses Docker images for MariaDB, MySQL, and ColumnStore. The Experiment 5 image also includes sysbench and the plotting tools. Follow the experiment README to pull or build the required images.
+
+### Python and notebook tools
+
+Install Python for Experiments 1, 3, and 4, or if you choose the local Python option for Experiment 2. Use the version and virtual environment instructions in the experiment README. [Download Python](https://www.python.org/downloads/)
+
+| Experiment | Python setup |
+|---|---|
+| [1. Query optimization](exp1-query-optimization/README.md) | Install `pymysql`, `numpy`, and `matplotlib` using `python -m pip install pymysql numpy matplotlib`. |
+| [2. Transactions and locking](exp2-transactions/README.md) | For the local option, install `requirements.txt` using `python -m pip install -r requirements.txt` from the experiment folder. The Docker option includes Python. |
+| [3. Indexing and writes](exp3-indexing/README.md) | Follow the documented Python 3.14.10 setup and install the experiment's `requirements.txt`. Open `Experiment3.ipynb` in a Jupyter-capable editor and select the project's virtual environment as the kernel. [VS Code Jupyter setup](https://code.visualstudio.com/docs/datascience/jupyter-notebooks) |
+| [4. Analytical processing](exp4-analytics/README.md) | Use Python 3.11 or newer and install the experiment's `requirements.txt`. The setup commands use a Bash-compatible shell. On Apple Silicon, Docker uses AMD64 emulation for the pinned ColumnStore image. |
+| [5. MariaDB vs. MySQL](exp5-mariadb-vs-mysql/README.md) | The benchmark and analysis both run in Docker, so a local Python installation is optional for this experiment. |
+
+### Quarto (optional)
+
+Install Quarto if you want to regenerate the HTML reports for Experiments 2 or 3. After installing it, run `quarto --version` to check that it is available in your terminal. [Download Quarto](https://quarto.org/docs/download/)
 
 ## The shared servers
 
