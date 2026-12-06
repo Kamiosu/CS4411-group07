@@ -1,6 +1,6 @@
-# Experiment 2: Transactions and locking
+# Experiment 2: Transactions and Locking
 
-Owner: Sean Kenyon
+**Owner:** Sean Kenyon
 
 ## What This Experiment Tests
 
@@ -8,15 +8,21 @@ This experiment compares MariaDB 12.3's **InnoDB** (row-level locking, MVCC, ACI
 
 ## Server Setup
 
-Start the official [MariaDB 12.3 Docker image](https://hub.docker.com/_/mariadb) (`mariadb:12.3`, tested on `12.3.4-MariaDB-ubu2404`) from the repo root and wait for the healthcheck to pass:
+Start MariaDB from the **repo root** using the shared `docker-compose.yml` and wait for the healthcheck to pass:
 
 ```bash
 docker compose up -d --wait mariadb
 ```
 
-This exposes MariaDB on port `3306` with `innodb_buffer_pool_size=512M`, `aria_pagecache_buffer_size=256M`, `innodb_lock_wait_timeout=10`, `innodb_deadlock_detect=ON`, and `performance_schema=ON`.
+This exposes MariaDB (`mariadb:12.3`, tested on `12.3.4-MariaDB-ubu2404`) on port `3306` with the shared Compose credentials (`root` / `root`).
 
 ## Loading Data and Running the Tests
+
+Move into the Experiment 2 directory first:
+
+```bash
+cd exp2-transactions
+```
 
 `run_exp2.py` automatically loads `sql/schema.sql`, seeds 10,000 rows into both `accounts_innodb` and `accounts_aria`, and runs Tests 2A–2D.
 
@@ -28,6 +34,11 @@ This exposes MariaDB on port `3306` with `innodb_buffer_pool_size=512M`, `aria_p
 docker run --rm --network container:group7-mariadb-1 -v "%cd%":/work -w /work python:3.12-slim sh -c "pip install -q -r requirements.txt && python run_exp2.py --user root --password root && python plot_exp2.py"
 ```
 
+**macOS / Linux:**
+
+```bash
+docker run --rm --network container:$(docker compose ps -q mariadb) -v "$(pwd)":/work -w /work python:3.12-slim sh -c "pip install -q -r requirements.txt && python run_exp2.py --user root --password root && python plot_exp2.py"
+```
 
 ### Option B: Run with Local Python
 
@@ -43,9 +54,10 @@ python3 plot_exp2.py
 quarto render exp2_report.qmd
 ```
 
-Stop the database container when finished:
+Stop the database container from the repo root when finished:
 
 ```bash
+cd ..
 docker compose down
 ```
 
@@ -71,9 +83,3 @@ All outputs are written to `results/`.
 - **CPU:** `[Insert CPU model]` (12 logical CPUs detected)
 - **RAM:** `[Insert total RAM]` (512 MiB InnoDB buffer pool, 256 MiB Aria pagecache)
 - **Disk:** `[Insert SSD model / type, e.g., NVMe SSD]`
-
-CPU: [Insert CPU model] (12 logical CPUs detected)
-
-RAM: [Insert total RAM] (512 MiB InnoDB buffer pool, 256 MiB Aria pagecache)
-
-Disk: [Insert SSD model / type, e.g., NVMe SSD]
