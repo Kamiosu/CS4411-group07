@@ -26,9 +26,10 @@ services:
     ports:
       - "3306:3306"                       # so you can connect from your laptop too
     volumes:
-      - ./config/mariadb.cnf:/etc/mysql/conf.d/group7.cnf:ro
+      - ./config/mariadb.cnf:/config/group7.cnf:ro
       - mariadb_data:/var/lib/mysql
       - mariadb_sock:/run/mysqld
+    entrypoint: ["sh", "-c", "install -m 0644 /config/group7.cnf /etc/mysql/conf.d/group7.cnf && exec docker-entrypoint.sh mariadbd"]
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       start_period: 30s
@@ -46,9 +47,10 @@ services:
     ports:
       - "3307:3306"
     volumes:
-      - ./config/mysql.cnf:/etc/mysql/conf.d/group7.cnf:ro
+      - ./config/mysql.cnf:/config/group7.cnf:ro
       - mysql_data:/var/lib/mysql
       - mysql_sock:/var/run/mysqld
+    entrypoint: ["sh", "-c", "install -m 0644 /config/group7.cnf /etc/mysql/conf.d/group7.cnf && exec docker-entrypoint.sh mysqld"]
     healthcheck:
       test: ["CMD", "mysql", "-h", "127.0.0.1", "-uroot", "-proot", "-e", "SELECT 1"]
       start_period: 30s

@@ -8,7 +8,7 @@ This experiment compares MariaDB 12.3's **InnoDB** (row-level locking, MVCC, ACI
 
 ## Server Setup
 
-Start the official [MariaDB 12.3 Docker image](https://hub.docker.com/_/mariadb) (`mariadb:12.3`, tested on `12.3.4-MariaDB-ubu2404`) from the `exp2_transactions_locking/` directory and wait for the healthcheck to pass:
+Start the official [MariaDB 12.3 Docker image](https://hub.docker.com/_/mariadb) (`mariadb:12.3`, tested on `12.3.4-MariaDB-ubu2404`) from the repo root and wait for the healthcheck to pass:
 
 ```bash
 docker compose up -d --wait mariadb
@@ -25,7 +25,7 @@ This exposes MariaDB on port `3306` with `innodb_buffer_pool_size=512M`, `aria_p
 **Windows (Command Prompt):**
 
 ```cmd
-docker run --rm --network container:group7-mariadb -v "%cd%":/work -w /work python:3.12-slim sh -c "pip install -q -r requirements.txt && python run_exp2.py && python plot_exp2.py"
+docker run --rm --network container:group7-mariadb-1 -v "%cd%":/work -w /work python:3.12-slim sh -c "pip install -q -r requirements.txt && python run_exp2.py --user root --password root && python plot_exp2.py"
 ```
 
 
@@ -33,7 +33,7 @@ docker run --rm --network container:group7-mariadb -v "%cd%":/work -w /work pyth
 
 ```bash
 pip install -r requirements.txt
-python3 run_exp2.py
+python3 run_exp2.py --user root --password root
 python3 plot_exp2.py
 ```
 
