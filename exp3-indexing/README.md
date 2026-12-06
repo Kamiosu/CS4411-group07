@@ -28,6 +28,16 @@ quarto render Experiment3.ipynb
 
 The interactive chart loads Plotly.js from its CDN.
 
+## Benchmark Environment Information
+| Component | Specification |
+|---|---|
+| CPU | Intel Core i5-9400 at 2.90 GHz, 6 cores and 6 threads |
+| Host RAM | 15.9 GiB |
+| Docker resources | 6 CPUs and approximately 7.7 GiB RAM |
+| Database storage | Docker named volume on a Western Digital SATA SSD |
+| OS and runtime | Windows 11 Home with Docker Desktop on WSL 2 |
+| Database and client versions for saved results | MariaDB 11.4.13 and Python 3.14.6 |
+
 ## Results
 
 - **Experiment3.ipynb** contains the saved measurements, chart, and hypothesis comparisons.

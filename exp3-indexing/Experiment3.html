@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Experiment 3 - Indexing and Writes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="Experiment3_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Experiment3_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Experiment3_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Experiment3_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="Experiment3_files/libs/quarto-html/popper.min.js"></script>
+<script src="Experiment3_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Experiment3_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Experiment3_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Experiment3_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Experiment3_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Experiment3_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Experiment3_files/libs/bootstrap/bootstrap-943e08653f4bd8ac7ab9292bfc489267.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Experiment 3 - Indexing and Writes</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="connect-to-mariadb" class="level2">
+<h2 class="anchored" data-anchor-id="connect-to-mariadb">1. Connect to MariaDB</h2>
+<p>Start the shared MariaDB service using the <a href="../README.md#the-shared-servers">root setup instructions</a>. Select the repo’s <code>.venv</code> kernel and run the cell below to verify the database connection.</p>
+<div id="806ae69b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-28T18:16:59.707417Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-28T18:16:59.707043Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-28T18:16:59.804394Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-28T18:16:59.803126Z&quot;}}">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> concurrent.futures <span class="im">import</span> ThreadPoolExecutor</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> getpass <span class="im">import</span> getpass</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> time <span class="im">import</span> perf_counter</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> uuid <span class="im">import</span> uuid4</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pymysql</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>ENGINES <span class="op">=</span> [<span class="st">"InnoDB"</span>, <span class="st">"Aria"</span>, <span class="st">"ROCKSDB"</span>]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>ROW_COUNTS <span class="op">=</span> [<span class="dv">10_000</span>, <span class="dv">100_000</span>, <span class="dv">1_000_000</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>WRITERS <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">4</span>]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>password <span class="op">=</span> <span class="st">"group7"</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="ex">connect</span>():</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pymysql.<span class="ex">connect</span>(</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        host<span class="op">=</span><span class="st">"127.0.0.1"</span>, port<span class="op">=</span><span class="dv">3306</span>, user<span class="op">=</span><span class="st">"benchmark"</span>,</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        password<span class="op">=</span>password, database<span class="op">=</span><span class="st">"experiment3"</span>, autocommit<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="ex">connect</span>() <span class="im">as</span> connection, connection.cursor() <span class="im">as</span> cursor:</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        cursor.execute(<span class="st">"SELECT VERSION()"</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        version <span class="op">=</span> cursor.fetchone()[<span class="dv">0</span>]</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="st">"ROCKSDB"</span> <span class="kw">in</span> ENGINES:</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>            cursor.execute(<span class="st">"CALL benchmark_admin.flush_rocksdb()"</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> pymysql.MySQLError <span class="im">as</span> error:</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> error.args[<span class="dv">0</span>] <span class="kw">not</span> <span class="kw">in</span> (<span class="dv">1044</span>, <span class="dv">1045</span>, <span class="dv">1049</span>, <span class="dv">1193</span>, <span class="dv">1305</span>, <span class="dv">1370</span>):</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Experiment 3 could not access its database or MyRocks flush procedure. "</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Check the notebook credentials and see 'Repair an existing MariaDB volume' "</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">"in the root README."</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    ) <span class="im">from</span> error</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Connected to MariaDB"</span>, version)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="define-the-benchmark" class="level2">
+<h2 class="anchored" data-anchor-id="define-the-benchmark">2. Define the benchmark</h2>
+<p>Each table has a primary key on <strong>event_id</strong> and a secondary index on <strong>event_time</strong>. Writers each open their own connection and insert batches of up to 250 rows. The insert timer includes opening those connections. A point query fetches one row by ID. A range query fetches 25 rows by timestamp. Each query runs once to warm up, then the benchmark averages about 20 timed lookups.</p>
+<div id="e349a533" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-28T18:16:59.806974Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-28T18:16:59.806624Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-28T18:16:59.818473Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-28T18:16:59.817413Z&quot;}}">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> insert_rows(table, rows):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    sql <span class="op">=</span> <span class="ss">f"INSERT INTO </span><span class="sc">{</span>table<span class="sc">}</span><span class="ss"> VALUES (%s, %s, %s)"</span> <span class="co"># event_id, event_time, message</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="ex">connect</span>() <span class="im">as</span> connection, connection.cursor() <span class="im">as</span> cursor:</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(rows), <span class="dv">250</span>): <span class="co"># inserts rows in batches of 250, avoids many single row insertion calls </span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>            cursor.executemany(sql, rows[start:start <span class="op">+</span> <span class="dv">250</span>])</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> average_ms(cursor, sql, inputs):</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    cursor.execute(sql, inputs[<span class="dv">0</span>]) <span class="co"># first query acts as warm up query, reduce inital execution and caching overhead </span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    cursor.fetchall()</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    start <span class="op">=</span> perf_counter()</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> parameters <span class="kw">in</span> inputs:</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        cursor.execute(sql, parameters)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        cursor.fetchall()</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (perf_counter() <span class="op">-</span> start) <span class="op">*</span> <span class="dv">1000</span> <span class="op">/</span> <span class="bu">len</span>(inputs) <span class="co"># average latency calculation in ms</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> benchmark(engine, rows, writers):</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> <span class="ss">f"exp3_pilot_</span><span class="sc">{</span>uuid4()<span class="sc">.</span><span class="bu">hex</span><span class="sc">}</span><span class="ss">"</span> <span class="co"># unique table for each engine/row count/writer count configuration</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    aria_options <span class="op">=</span> <span class="st">""</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> engine <span class="op">==</span> <span class="st">"Aria"</span>:</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        aria_options <span class="op">=</span> <span class="st">" ROW_FORMAT=PAGE TRANSACTIONAL=1"</span> <span class="co"># use Aria's page based storage foramt + enable crash-safe logging features</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="ex">connect</span>() <span class="im">as</span> connection, connection.cursor() <span class="im">as</span> cursor:</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        cursor.execute(<span class="ss">f'''</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="ss">            CREATE TABLE </span><span class="sc">{</span>table<span class="sc">}</span><span class="ss"> (</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="ss">                event_id INT PRIMARY KEY,</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="ss">                event_time INT NOT NULL,</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="ss">                message VARCHAR(50) NOT NULL,</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="ss">                INDEX (event_time)</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="ss">            ) ENGINE=</span><span class="sc">{</span>engine<span class="sc">}{</span>aria_options<span class="sc">}</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="ss">        '''</span>)</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>            start <span class="op">=</span> perf_counter()</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>            writer_rows <span class="op">=</span> []</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(writers):</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>                writer_rows.append([])</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> index, row <span class="kw">in</span> <span class="bu">enumerate</span>(rows): <span class="co"># give each row to the next writer, cycling back to the first -&gt; round-robin</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>                writer <span class="op">=</span> index <span class="op">%</span> writers</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>                writer_rows[writer].append(row)</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>            <span class="cf">with</span> ThreadPoolExecutor(max_workers<span class="op">=</span>writers) <span class="im">as</span> pool:</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>                jobs <span class="op">=</span> []</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> rows_for_writer <span class="kw">in</span> writer_rows: <span class="co"># running seperate thread for each writer</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>                    jobs.append(pool.submit(insert_rows, table, rows_for_writer))</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> job <span class="kw">in</span> jobs: <span class="co"># wait for all jobs to finish </span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>                    job.result()</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>            inserts_per_second <span class="op">=</span> <span class="bu">len</span>(rows) <span class="op">/</span> (perf_counter() <span class="op">-</span> start) <span class="co"># calculates average rows inserted per second </span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>            point_inputs <span class="op">=</span> []</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>            range_inputs <span class="op">=</span> []</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>            sample_step <span class="op">=</span> <span class="bu">max</span>(<span class="dv">1</span>, <span class="bu">len</span>(rows) <span class="op">//</span> <span class="dv">20</span>) <span class="co"># interval between sampled records</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> event_id <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(rows) <span class="op">-</span> <span class="dv">23</span>, sample_step):</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>                event_time <span class="op">=</span> <span class="dv">1_700_000_000</span> <span class="op">+</span> event_id</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>                point_inputs.append([event_id])</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>                range_inputs.append([event_time, event_time <span class="op">+</span> <span class="dv">24</span>])</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>            point_sql <span class="op">=</span> <span class="ss">f"SELECT * FROM </span><span class="sc">{</span>table<span class="sc">}</span><span class="ss"> WHERE event_id = %s"</span></span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>            range_sql <span class="op">=</span> <span class="ss">f"SELECT * FROM </span><span class="sc">{</span>table<span class="sc">}</span><span class="ss"> WHERE event_time BETWEEN %s AND %s"</span></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>            point_ms <span class="op">=</span> average_ms(cursor, point_sql, point_inputs) <span class="co"># execute search and range queries </span></span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>            range_ms <span class="op">=</span> average_ms(cursor, range_sql, range_inputs)</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>            cursor.execute(<span class="ss">f"SELECT COUNT(*) FROM </span><span class="sc">{</span>table<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> cursor.fetchone()[<span class="dv">0</span>] <span class="op">!=</span> <span class="bu">len</span>(rows):</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>                <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"Unexpected row count for </span><span class="sc">{</span>engine<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> engine <span class="op">==</span> <span class="st">"ROCKSDB"</span>: <span class="co"># flush ROCKSDB's MemTable.</span></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>                cursor.execute(<span class="st">"CALL benchmark_admin.flush_rocksdb()"</span>)</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>                <span class="cf">while</span> cursor.nextset():</span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">pass</span></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>            </span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>            cursor.execute(<span class="ss">f"ANALYZE TABLE </span><span class="sc">{</span>table<span class="sc">}</span><span class="ss">"</span>) <span class="co"># refresh table statistics</span></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>            cursor.fetchall()</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>            cursor.execute(</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>                <span class="st">"SELECT ENGINE, DATA_LENGTH + INDEX_LENGTH "</span> <span class="co"># retrieve estimated storage size</span></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>                <span class="st">"FROM information_schema.TABLES "</span></span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>                <span class="st">"WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = </span><span class="sc">%s</span><span class="st">"</span>,</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>                [table],</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>            actual_engine, estimated_bytes <span class="op">=</span> cursor.fetchone()</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> actual_engine.lower() <span class="op">!=</span> engine.lower():</span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>                <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"Expected </span><span class="sc">{</span>engine<span class="sc">}</span><span class="ss">, got </span><span class="sc">{</span>actual_engine<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> inserts_per_second, point_ms, range_ms, estimated_bytes</span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>        <span class="cf">finally</span>:</span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>            cursor.execute(<span class="ss">f"DROP TABLE </span><span class="sc">{</span>table<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="run-and-read-the-results" class="level2">
+<h2 class="anchored" data-anchor-id="run-and-read-the-results">3. Run and read the results</h2>
+<p>The data uses sequential IDs and timestamps and 20 repeating messages. Each engine receives the same rows for a given size. Each run creates and cleans up its own test table.</p>
+<div id="025b69b2" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-28T18:16:59.820983Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-28T18:16:59.820697Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-28T18:17:08.201375Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-28T18:17:08.200092Z&quot;}}">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>benchmark_results <span class="op">=</span> [] <span class="co"># save each run for the 3D plot</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Engine'</span><span class="sc">:&lt;8}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Rows'</span><span class="sc">:&gt;9}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Writers'</span><span class="sc">:&gt;7}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Inserts/s'</span><span class="sc">:&gt;12}</span><span class="ss"> "</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"</span><span class="sc">{</span><span class="st">'Point ms'</span><span class="sc">:&gt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Range ms'</span><span class="sc">:&gt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Est. bytes'</span><span class="sc">:&gt;12}</span><span class="ss">"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row_count <span class="kw">in</span> ROW_COUNTS:</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event_id <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, row_count <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        event_time <span class="op">=</span> <span class="dv">1_700_000_000</span> <span class="op">+</span> event_id</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        rows.append((event_id, event_time, <span class="ss">f"event-</span><span class="sc">{</span>event_id <span class="op">%</span> <span class="dv">20</span><span class="sc">}</span><span class="ss">"</span>))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> engine <span class="kw">in</span> ENGINES:</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> writers <span class="kw">in</span> WRITERS:</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>            rate, point, interval, size <span class="op">=</span> benchmark(engine, rows, writers)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> size <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>                size_text <span class="op">=</span> <span class="st">"n/a"</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>                size_text <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>size<span class="sc">:,}</span><span class="ss">"</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>            benchmark_results.append({</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Engine"</span>: engine, <span class="st">"Rows"</span>: row_count, <span class="st">"Writers"</span>: writers,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Inserts/s"</span>: rate, <span class="st">"Point ms"</span>: point, <span class="st">"Range ms"</span>: interval,</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Est. Bytes"</span>: size_text,</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>            })</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>engine<span class="sc">:&lt;8}</span><span class="ss"> </span><span class="sc">{</span>row_count<span class="sc">:&gt;9,}</span><span class="ss"> </span><span class="sc">{</span>writers<span class="sc">:&gt;7}</span><span class="ss"> </span><span class="sc">{</span>rate<span class="sc">:&gt;12,.0f}</span><span class="ss"> "</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>                  <span class="ss">f"</span><span class="sc">{</span>point<span class="sc">:&gt;10.3f}</span><span class="ss"> </span><span class="sc">{</span>interval<span class="sc">:&gt;10.3f}</span><span class="ss"> </span><span class="sc">{</span>size_text<span class="sc">:&gt;12}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="7b216ef2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># RUN THIS CODE IF YOU WANT TO USE SAVED RESULTS FOR THE 3D PLOT INSTEAD OF RE-RUNNING THE BENCHMARKS</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> uuid <span class="im">import</span> uuid4</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>benchmark_results <span class="op">=</span> []</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"results/benchmark.csv"</span>, newline<span class="op">=</span><span class="st">""</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>) <span class="im">as</span> <span class="bu">file</span>:</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> row <span class="kw">in</span> csv.DictReader(<span class="bu">file</span>):</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        benchmark_results.append({</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Engine"</span>: row[<span class="st">"engine"</span>],</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Rows"</span>: <span class="bu">int</span>(row[<span class="st">"rows"</span>]),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Writers"</span>: <span class="bu">int</span>(row[<span class="st">"writers"</span>]),</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Inserts/s"</span>: <span class="bu">float</span>(row[<span class="st">"inserts_per_second"</span>]),</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Point ms"</span>: <span class="bu">float</span>(row[<span class="st">"point_ms"</span>]),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Range ms"</span>: <span class="bu">float</span>(row[<span class="st">"range_ms"</span>]),</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Est. Bytes"</span>: <span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(row[<span class="st">'estimated_table_index_bytes'</span>])<span class="sc">:,}</span><span class="ss">"</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="6a56c49a" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># interactive 3D plot and 2D views</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotly.graph_objects <span class="im">as</span> go</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotly.offline <span class="im">import</span> get_plotlyjs_version</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> go.Figure()</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> {<span class="st">"InnoDB"</span>: <span class="st">"#636EFA"</span>, <span class="st">"Aria"</span>: <span class="st">"#EF553B"</span>, <span class="st">"ROCKSDB"</span>: <span class="st">"#00CC96"</span>}</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>titles <span class="op">=</span> {<span class="st">"x"</span>: <span class="st">"Insert (10⁻⁵ s)"</span>, <span class="st">"y"</span>: <span class="st">"Point ms"</span>, <span class="st">"z"</span>: <span class="st">"Range ms"</span>}</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>views <span class="op">=</span> [</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"3D"</span>, (<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"z"</span>)),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Insert/Point"</span>, (<span class="st">"x"</span>, <span class="st">"y"</span>)),</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Insert/Range"</span>, (<span class="st">"x"</span>, <span class="st">"z"</span>)),</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"Point/Range"</span>, (<span class="st">"y"</span>, <span class="st">"z"</span>)),</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>hover_label <span class="op">=</span> <span class="st">"%</span><span class="sc">{text}</span><span class="st">&lt;extra&gt;%</span><span class="sc">{fullData.name}</span><span class="st">&lt;/extra&gt;"</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>shown_engines <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>points <span class="op">=</span> []</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>dot_traces <span class="op">=</span> []</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> result <span class="kw">in</span> benchmark_results:</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    engine <span class="op">=</span> result[<span class="st">"Engine"</span>]</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    point <span class="op">=</span> {</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        <span class="st">"x"</span>: <span class="dv">100_000</span> <span class="op">/</span> result[<span class="st">"Inserts/s"</span>], <span class="co"># elapsed time per row in units of 10^-5 seconds</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="st">"y"</span>: result[<span class="st">"Point ms"</span>],</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>        <span class="st">"z"</span>: result[<span class="st">"Range ms"</span>],</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    points.append(point)</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    label <span class="op">=</span> (</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"Rows: </span><span class="sc">{</span>result[<span class="st">'Rows'</span>]<span class="sc">:,}</span><span class="ss">&lt;br&gt;Writers: </span><span class="sc">{</span>result[<span class="st">'Writers'</span>]<span class="sc">}</span><span class="ss">&lt;br&gt;Est. Bytes: </span><span class="sc">{</span>result[<span class="st">'Est. Bytes'</span>]<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"&lt;br&gt;Insert (10⁻⁵ s): </span><span class="sc">{</span>point[<span class="st">'x'</span>]<span class="sc">:.3f}</span><span class="ss">&lt;br&gt;Point ms: </span><span class="sc">{</span>point[<span class="st">'y'</span>]<span class="sc">:.3f}</span><span class="ss">&lt;br&gt;Range ms: </span><span class="sc">{</span>point[<span class="st">'z'</span>]<span class="sc">:.3f}</span><span class="ss">"</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    marker <span class="op">=</span> {<span class="st">"color"</span>: colors.get(engine), <span class="st">"size"</span>: <span class="dv">6</span>}</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> engine <span class="kw">not</span> <span class="kw">in</span> shown_engines: <span class="co"># keep one legend entry per engine across all views</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>        fig.add_scatter(x<span class="op">=</span>[<span class="va">None</span>], y<span class="op">=</span>[<span class="va">None</span>], mode<span class="op">=</span><span class="st">"markers"</span>, marker<span class="op">=</span>marker,</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>                        name<span class="op">=</span>engine, legendgroup<span class="op">=</span>engine, hoverinfo<span class="op">=</span><span class="st">"skip"</span>)</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>        shown_engines.add(engine)</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> view, (_, axes) <span class="kw">in</span> <span class="bu">enumerate</span>(views):</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>        active <span class="op">=</span> view <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>        options <span class="op">=</span> <span class="bu">dict</span>(</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>            x<span class="op">=</span>[point[axes[<span class="dv">0</span>]]], y<span class="op">=</span>[point[axes[<span class="dv">1</span>]]], mode<span class="op">=</span><span class="st">"markers"</span>,</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>            marker<span class="op">=</span>{<span class="op">**</span>marker, <span class="st">"opacity"</span>: <span class="bu">int</span>(active)}, name<span class="op">=</span>engine, legendgroup<span class="op">=</span>engine,</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>            showlegend<span class="op">=</span><span class="va">False</span>, text<span class="op">=</span>[label], hoverinfo<span class="op">=</span><span class="st">"text"</span> <span class="cf">if</span> active <span class="cf">else</span> <span class="st">"skip"</span>,</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>            hovertemplate<span class="op">=</span>hover_label <span class="cf">if</span> active <span class="cf">else</span> <span class="va">None</span>,</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> active:</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>            fig.add_scatter3d(z<span class="op">=</span>[point[<span class="st">"z"</span>]], <span class="op">**</span>options)</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>            fig.add_scatter(<span class="op">**</span>options)</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>        dot_traces.append((<span class="bu">len</span>(fig.data) <span class="op">-</span> <span class="dv">1</span>, view, result))</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>ranges <span class="op">=</span> {}</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>scene <span class="op">=</span> {<span class="st">"aspectmode"</span>: <span class="st">"cube"</span>, <span class="st">"camera"</span>: {<span class="st">"eye"</span>: {<span class="st">"x"</span>: <span class="fl">3.35</span>, <span class="st">"y"</span>: <span class="fl">3.35</span>, <span class="st">"z"</span>: <span class="fl">3.35</span>}},</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>         <span class="st">"uirevision"</span>: <span class="va">True</span>}</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> axis, title <span class="kw">in</span> titles.items(): <span class="co"># use the same limits for a metric in every view</span></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> [point[axis] <span class="cf">for</span> point <span class="kw">in</span> points]</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    low, high <span class="op">=</span> <span class="bu">min</span>(values), <span class="bu">max</span>(values)</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    pad <span class="op">=</span> <span class="fl">0.1</span> <span class="op">*</span> (high <span class="op">-</span> low)</span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> pad <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>        pad <span class="op">=</span> <span class="bu">max</span>(<span class="fl">0.1</span> <span class="op">*</span> <span class="bu">abs</span>(low), <span class="fl">0.001</span>)</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>    ranges[axis] <span class="op">=</span> [<span class="bu">max</span>(<span class="dv">0</span>, low <span class="op">-</span> pad), high <span class="op">+</span> pad]</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>    scene[axis <span class="op">+</span> <span class="st">"axis"</span>] <span class="op">=</span> {<span class="st">"title"</span>: {<span class="st">"text"</span>: title, <span class="st">"font"</span>: {<span class="st">"size"</span>: <span class="dv">12</span>}}, <span class="st">"range"</span>: ranges[axis], <span class="st">"nticks"</span>: <span class="dv">9</span>,</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"tickfont"</span>: {<span class="st">"size"</span>: <span class="dv">10</span>}, <span class="st">"ticks"</span>: <span class="st">"outside"</span>, <span class="st">"ticklen"</span>: <span class="dv">3</span>}</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>view_buttons <span class="op">=</span> []</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> active_view, (name, axes) <span class="kw">in</span> <span class="bu">enumerate</span>(views): <span class="co"># switch views without resetting the filters</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>    flat <span class="op">=</span> active_view <span class="op">!=</span> <span class="dv">0</span></span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>    domain <span class="op">=</span> [<span class="dv">0</span>, <span class="fl">0.0025</span>] <span class="cf">if</span> flat <span class="cf">else</span> [<span class="dv">0</span>, <span class="dv">1</span>] <span class="co"># tuck away the 3D scene without turning off its labels</span></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>    layout <span class="op">=</span> {<span class="st">"scene.domain.x"</span>: domain, <span class="st">"scene.domain.y"</span>: domain,</span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>              <span class="st">"xaxis.visible"</span>: flat, <span class="st">"yaxis.visible"</span>: flat,</span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>              <span class="st">"margin.l"</span>: <span class="dv">54</span> <span class="cf">if</span> flat <span class="cf">else</span> <span class="dv">10</span>}</span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> flat:</span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> screen_axis, metric <span class="kw">in</span> <span class="bu">zip</span>((<span class="st">"x"</span>, <span class="st">"y"</span>), axes):</span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>            layout[<span class="ss">f"</span><span class="sc">{</span>screen_axis<span class="sc">}</span><span class="ss">axis.title.text"</span>] <span class="op">=</span> titles[metric]</span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>            layout[<span class="ss">f"</span><span class="sc">{</span>screen_axis<span class="sc">}</span><span class="ss">axis.range"</span>] <span class="op">=</span> ranges[metric]</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>    indices, opacity, hover, templates <span class="op">=</span> [], [], [], []</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> index, view, _ <span class="kw">in</span> dot_traces:</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>        active <span class="op">=</span> view <span class="op">==</span> active_view</span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>        indices.append(index)</span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>        opacity.append(<span class="bu">int</span>(active))</span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>        hover.append(<span class="st">"text"</span> <span class="cf">if</span> active <span class="cf">else</span> <span class="st">"skip"</span>)</span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>        templates.append(hover_label <span class="cf">if</span> active <span class="cf">else</span> <span class="va">None</span>)</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>    view_buttons.append(<span class="bu">dict</span>(label<span class="op">=</span>name, method<span class="op">=</span><span class="st">"update"</span>, args<span class="op">=</span>[</span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>        {<span class="st">"marker.opacity"</span>: opacity, <span class="st">"hoverinfo"</span>: hover, <span class="st">"hovertemplate"</span>: templates}, layout, indices,</span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>    ]))</span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>toggles <span class="op">=</span> [<span class="bu">dict</span>(<span class="bu">type</span><span class="op">=</span><span class="st">"buttons"</span>, direction<span class="op">=</span><span class="st">"right"</span>, x<span class="op">=</span><span class="dv">0</span>, xanchor<span class="op">=</span><span class="st">"left"</span>,</span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>                y<span class="op">=</span><span class="fl">1.09</span>, yanchor<span class="op">=</span><span class="st">"top"</span>, font<span class="op">=</span>{<span class="st">"size"</span>: <span class="dv">11</span>}, buttons<span class="op">=</span>view_buttons)]</span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> field, axis <span class="kw">in</span> [(<span class="st">"Rows"</span>, <span class="st">"x"</span>), (<span class="st">"Writers"</span>, <span class="st">"y"</span>)]: <span class="co"># use different coordinates so filters combine</span></span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> result <span class="kw">in</span> benchmark_results:</span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>        values.add(result[field])</span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> value <span class="kw">in</span> <span class="bu">sorted</span>(values):</span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>        label <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>field<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>value<span class="sc">:,}</span><span class="ss">"</span></span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> field <span class="op">==</span> <span class="st">"Rows"</span> <span class="kw">and</span> value <span class="op">&gt;=</span> <span class="dv">1_000_000</span> <span class="kw">and</span> value <span class="op">%</span> <span class="dv">1_000_000</span> <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>            label <span class="op">=</span> <span class="ss">f"Rows: </span><span class="sc">{</span>value <span class="op">//</span> <span class="dv">1_000_000</span><span class="sc">}</span><span class="ss">M"</span></span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a>        indices, coordinates <span class="op">=</span> [], []</span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> index, _, result <span class="kw">in</span> dot_traces:</span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> result[field] <span class="op">==</span> value:</span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>                indices.append(index)</span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>                coordinates.append(<span class="bu">list</span>(fig.data[index][axis]))</span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>        toggles.append(<span class="bu">dict</span>(</span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>            <span class="bu">type</span><span class="op">=</span><span class="st">"buttons"</span>, active<span class="op">=</span><span class="dv">0</span>, x<span class="op">=</span><span class="fl">1.01</span>, xanchor<span class="op">=</span><span class="st">"left"</span>,</span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>            y<span class="op">=</span><span class="fl">0.71</span> <span class="op">-</span> <span class="fl">0.10</span> <span class="op">*</span> (<span class="bu">len</span>(toggles) <span class="op">-</span> <span class="dv">1</span>), yanchor<span class="op">=</span><span class="st">"top"</span>,</span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>            buttons<span class="op">=</span>[<span class="bu">dict</span>(</span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>                label<span class="op">=</span>label, method<span class="op">=</span><span class="st">"restyle"</span>,</span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>                args<span class="op">=</span>[{axis: coordinates}, indices],</span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>                args2<span class="op">=</span>[{axis: [[<span class="va">None</span>]] <span class="op">*</span> <span class="bu">len</span>(indices)}, indices],</span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>            )],</span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>        ))</span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a>flat_axis <span class="op">=</span> <span class="bu">dict</span>(visible<span class="op">=</span><span class="va">False</span>, nticks<span class="op">=</span><span class="dv">9</span>, gridcolor<span class="op">=</span><span class="st">"#dce3ed"</span>, zeroline<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>                 ticks<span class="op">=</span><span class="st">"outside"</span>, ticklen<span class="op">=</span><span class="dv">3</span>, tickfont<span class="op">=</span>{<span class="st">"size"</span>: <span class="dv">10</span>})</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a>fig.update_layout(</span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>    scene<span class="op">=</span>scene, xaxis<span class="op">=</span>flat_axis, yaxis<span class="op">=</span>flat_axis, plot_bgcolor<span class="op">=</span><span class="st">"white"</span>,</span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>    legend<span class="op">=</span>{<span class="st">"title"</span>: <span class="st">"Engine"</span>, <span class="st">"x"</span>: <span class="fl">1.01</span>, <span class="st">"y"</span>: <span class="dv">1</span>, <span class="st">"groupclick"</span>: <span class="st">"togglegroup"</span>},</span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>    height<span class="op">=</span><span class="dv">540</span>, margin<span class="op">=</span>{<span class="st">"l"</span>: <span class="dv">10</span>, <span class="st">"r"</span>: <span class="dv">118</span>, <span class="st">"t"</span>: <span class="dv">80</span>, <span class="st">"b"</span>: <span class="dv">42</span>, <span class="st">"autoexpand"</span>: <span class="va">False</span>},</span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>    updatemenus<span class="op">=</span>toggles,</span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a><span class="co"># speed up the wheel only in the 3D scene</span></span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>plot_id <span class="op">=</span> <span class="st">"benchmark-"</span> <span class="op">+</span> uuid4().<span class="bu">hex</span></span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a>plotly_url <span class="op">=</span> <span class="ss">f"https://cdn.plot.ly/plotly-</span><span class="sc">{</span>get_plotlyjs_version()<span class="sc">}</span><span class="ss">.min.js"</span></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a>chart_html <span class="op">=</span> <span class="ss">f"""</span></span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a><span class="ss">&lt;div id="</span><span class="sc">{</span>plot_id<span class="sc">}</span><span class="ss">" style="width:100%; height:540px"&gt;&lt;/div&gt;</span></span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a><span class="ss">&lt;script&gt;</span></span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a><span class="ss">(() =&gt; </span><span class="ch">{{</span></span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a><span class="ss">    const chart = document.getElementById("</span><span class="sc">{</span>plot_id<span class="sc">}</span><span class="ss">");</span></span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a><span class="ss">    const figure = </span><span class="sc">{</span>fig<span class="sc">.</span>to_json()<span class="sc">}</span><span class="ss">;</span></span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a><span class="ss">    const draw = library =&gt; </span><span class="ch">{{</span></span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a><span class="ss">        const plotly = library?.newPlot ? library : window.Plotly;</span></span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a><span class="ss">        return plotly.newPlot(chart, figure.data, figure.layout, </span><span class="ch">{{</span><span class="ss">responsive: true</span><span class="ch">}}</span><span class="ss">)</span></span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a><span class="ss">        .then(() =&gt; </span><span class="ch">{{</span></span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a><span class="ss">            let delta = 0, frame = 0;</span></span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a><span class="ss">            chart.addEventListener("wheel", event =&gt; </span><span class="ch">{{</span></span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a><span class="ss">                if (chart.layout.xaxis.visible || !event.target.closest(".gl-container")) return;</span></span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a><span class="ss">                event.preventDefault();</span></span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a><span class="ss">                event.stopImmediatePropagation();</span></span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a><span class="ss">                delta += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);</span></span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a><span class="ss">                if (frame) return;</span></span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a><span class="ss">                frame = requestAnimationFrame(() =&gt; </span><span class="ch">{{</span></span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a><span class="ss">                    const scene = chart._fullLayout.scene._scene;</span></span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a><span class="ss">                    const eye = scene?.getCamera()?.eye ?? chart.layout.scene.camera.eye;</span></span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a><span class="ss">                    const distance = Math.hypot(eye.x, eye.y, eye.z);</span></span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a><span class="ss">                    const step = Math.max(-24, Math.min(24, delta));</span></span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a><span class="ss">                    const next = Math.max(0.8, Math.min(12, distance * Math.exp(0.02 * step)));</span></span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a><span class="ss">                    const scale = next / distance;</span></span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a><span class="ss">                    delta = frame = 0;</span></span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a><span class="ss">                    plotly.relayout(chart, </span><span class="ch">{{</span><span class="ss">"scene.camera.eye": </span><span class="ch">{{</span></span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a><span class="ss">                        x: eye.x * scale, y: eye.y * scale, z: eye.z * scale</span></span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a><span class="ss">                    </span><span class="ch">}}}}</span><span class="ss">);</span></span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a><span class="ss">                </span><span class="ch">}}</span><span class="ss">);</span></span>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a><span class="ss">            </span><span class="ch">}}</span><span class="ss">, </span><span class="ch">{{</span><span class="ss">capture: true, passive: false</span><span class="ch">}}</span><span class="ss">);</span></span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a><span class="ss">        </span><span class="ch">}}</span><span class="ss">);</span></span>
+<span id="cb5-155"><a href="#cb5-155" aria-hidden="true" tabindex="-1"></a><span class="ss">    </span><span class="ch">}}</span><span class="ss">;</span></span>
+<span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a><span class="ss">    if (window.Plotly) </span><span class="ch">{{</span></span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a><span class="ss">        draw(window.Plotly);</span></span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a><span class="ss">    </span><span class="ch">}}</span><span class="ss"> else if (window.requirejs &amp;&amp; window.define?.amd) </span><span class="ch">{{</span></span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a><span class="ss">        window.requirejs.config(</span><span class="ch">{{</span><span class="ss">paths: </span><span class="ch">{{</span><span class="ss">plotly: "</span><span class="sc">{</span>plotly_url[:<span class="op">-</span><span class="dv">3</span>]<span class="sc">}</span><span class="ss">"</span><span class="ch">}}}}</span><span class="ss">);</span></span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a><span class="ss">        window.requirejs(["plotly"], draw);</span></span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a><span class="ss">    </span><span class="ch">}}</span><span class="ss"> else </span><span class="ch">{{</span></span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a><span class="ss">        const script = document.createElement("script");</span></span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a><span class="ss">        script.src = "</span><span class="sc">{</span>plotly_url<span class="sc">}</span><span class="ss">";</span></span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a><span class="ss">        script.onload = () =&gt; draw(window.Plotly);</span></span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a><span class="ss">        chart.parentElement.appendChild(script);</span></span>
+<span id="cb5-167"><a href="#cb5-167" aria-hidden="true" tabindex="-1"></a><span class="ss">    </span><span class="ch">}}</span></span>
+<span id="cb5-168"><a href="#cb5-168" aria-hidden="true" tabindex="-1"></a><span class="ch">}}</span><span class="ss">)();</span></span>
+<span id="cb5-169"><a href="#cb5-169" aria-hidden="true" tabindex="-1"></a><span class="ss">&lt;/script&gt;</span></span>
+<span id="cb5-170"><a href="#cb5-170" aria-hidden="true" tabindex="-1"></a><span class="ss">"""</span></span>
+<span id="cb5-171"><a href="#cb5-171" aria-hidden="true" tabindex="-1"></a>HTML(chart_html)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+
+<div id="benchmark-d92c5ff34b7d4fd891aaa2ecd3499fff" style="width:100%; height:540px"></div>
+<script>
+(() => {
+    const chart = document.getElementById("benchmark-d92c5ff34b7d4fd891aaa2ecd3499fff");
+    const figure = {"data":[{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","size":6},"mode":"markers","name":"InnoDB","x":[null],"y":[null],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":1,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 573,440\u003cbr\u003eInsert (10\u207b\u2075 s): 4.186\u003cbr\u003ePoint ms: 0.973\u003cbr\u003eRange ms: 1.488"],"x":[4.18602704173469],"y":[0.973],"z":[1.488],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 573,440\u003cbr\u003eInsert (10\u207b\u2075 s): 4.186\u003cbr\u003ePoint ms: 0.973\u003cbr\u003eRange ms: 1.488"],"x":[4.18602704173469],"y":[0.973],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 573,440\u003cbr\u003eInsert (10\u207b\u2075 s): 4.186\u003cbr\u003ePoint ms: 0.973\u003cbr\u003eRange ms: 1.488"],"x":[4.18602704173469],"y":[1.488],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 573,440\u003cbr\u003eInsert (10\u207b\u2075 s): 4.186\u003cbr\u003ePoint ms: 0.973\u003cbr\u003eRange ms: 1.488"],"x":[0.973],"y":[1.488],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":1,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 753,664\u003cbr\u003eInsert (10\u207b\u2075 s): 3.149\u003cbr\u003ePoint ms: 1.285\u003cbr\u003eRange ms: 1.363"],"x":[3.148812897537628],"y":[1.285],"z":[1.363],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 753,664\u003cbr\u003eInsert (10\u207b\u2075 s): 3.149\u003cbr\u003ePoint ms: 1.285\u003cbr\u003eRange ms: 1.363"],"x":[3.148812897537628],"y":[1.285],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 753,664\u003cbr\u003eInsert (10\u207b\u2075 s): 3.149\u003cbr\u003ePoint ms: 1.285\u003cbr\u003eRange ms: 1.363"],"x":[3.148812897537628],"y":[1.363],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 753,664\u003cbr\u003eInsert (10\u207b\u2075 s): 3.149\u003cbr\u003ePoint ms: 1.285\u003cbr\u003eRange ms: 1.363"],"x":[1.285],"y":[1.363],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","size":6},"mode":"markers","name":"Aria","x":[null],"y":[null],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":1,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 671,744\u003cbr\u003eInsert (10\u207b\u2075 s): 4.463\u003cbr\u003ePoint ms: 1.025\u003cbr\u003eRange ms: 0.969"],"x":[4.462891060829205],"y":[1.025],"z":[0.969],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 671,744\u003cbr\u003eInsert (10\u207b\u2075 s): 4.463\u003cbr\u003ePoint ms: 1.025\u003cbr\u003eRange ms: 0.969"],"x":[4.462891060829205],"y":[1.025],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 671,744\u003cbr\u003eInsert (10\u207b\u2075 s): 4.463\u003cbr\u003ePoint ms: 1.025\u003cbr\u003eRange ms: 0.969"],"x":[4.462891060829205],"y":[0.969],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 671,744\u003cbr\u003eInsert (10\u207b\u2075 s): 4.463\u003cbr\u003ePoint ms: 1.025\u003cbr\u003eRange ms: 0.969"],"x":[1.025],"y":[0.969],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":1,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 819,200\u003cbr\u003eInsert (10\u207b\u2075 s): 4.469\u003cbr\u003ePoint ms: 1.140\u003cbr\u003eRange ms: 1.280"],"x":[4.468874290566206],"y":[1.14],"z":[1.28],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 819,200\u003cbr\u003eInsert (10\u207b\u2075 s): 4.469\u003cbr\u003ePoint ms: 1.140\u003cbr\u003eRange ms: 1.280"],"x":[4.468874290566206],"y":[1.14],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 819,200\u003cbr\u003eInsert (10\u207b\u2075 s): 4.469\u003cbr\u003ePoint ms: 1.140\u003cbr\u003eRange ms: 1.280"],"x":[4.468874290566206],"y":[1.28],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 819,200\u003cbr\u003eInsert (10\u207b\u2075 s): 4.469\u003cbr\u003ePoint ms: 1.140\u003cbr\u003eRange ms: 1.280"],"x":[1.14],"y":[1.28],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","size":6},"mode":"markers","name":"ROCKSDB","x":[null],"y":[null],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":1,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 236,930\u003cbr\u003eInsert (10\u207b\u2075 s): 3.926\u003cbr\u003ePoint ms: 1.320\u003cbr\u003eRange ms: 1.416"],"x":[3.9258793969849246],"y":[1.32],"z":[1.416],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 236,930\u003cbr\u003eInsert (10\u207b\u2075 s): 3.926\u003cbr\u003ePoint ms: 1.320\u003cbr\u003eRange ms: 1.416"],"x":[3.9258793969849246],"y":[1.32],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 236,930\u003cbr\u003eInsert (10\u207b\u2075 s): 3.926\u003cbr\u003ePoint ms: 1.320\u003cbr\u003eRange ms: 1.416"],"x":[3.9258793969849246],"y":[1.416],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 236,930\u003cbr\u003eInsert (10\u207b\u2075 s): 3.926\u003cbr\u003ePoint ms: 1.320\u003cbr\u003eRange ms: 1.416"],"x":[1.32],"y":[1.416],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":1,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 237,339\u003cbr\u003eInsert (10\u207b\u2075 s): 3.397\u003cbr\u003ePoint ms: 0.995\u003cbr\u003eRange ms: 2.371"],"x":[3.3970853008119035],"y":[0.995],"z":[2.371],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 237,339\u003cbr\u003eInsert (10\u207b\u2075 s): 3.397\u003cbr\u003ePoint ms: 0.995\u003cbr\u003eRange ms: 2.371"],"x":[3.3970853008119035],"y":[0.995],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 237,339\u003cbr\u003eInsert (10\u207b\u2075 s): 3.397\u003cbr\u003ePoint ms: 0.995\u003cbr\u003eRange ms: 2.371"],"x":[3.3970853008119035],"y":[2.371],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 10,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 237,339\u003cbr\u003eInsert (10\u207b\u2075 s): 3.397\u003cbr\u003ePoint ms: 0.995\u003cbr\u003eRange ms: 2.371"],"x":[0.995],"y":[2.371],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":1,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 6,324,224\u003cbr\u003eInsert (10\u207b\u2075 s): 2.907\u003cbr\u003ePoint ms: 1.022\u003cbr\u003eRange ms: 1.286"],"x":[2.906723250879284],"y":[1.022],"z":[1.286],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 6,324,224\u003cbr\u003eInsert (10\u207b\u2075 s): 2.907\u003cbr\u003ePoint ms: 1.022\u003cbr\u003eRange ms: 1.286"],"x":[2.906723250879284],"y":[1.022],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 6,324,224\u003cbr\u003eInsert (10\u207b\u2075 s): 2.907\u003cbr\u003ePoint ms: 1.022\u003cbr\u003eRange ms: 1.286"],"x":[2.906723250879284],"y":[1.286],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 6,324,224\u003cbr\u003eInsert (10\u207b\u2075 s): 2.907\u003cbr\u003ePoint ms: 1.022\u003cbr\u003eRange ms: 1.286"],"x":[1.022],"y":[1.286],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":1,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 8,421,376\u003cbr\u003eInsert (10\u207b\u2075 s): 1.266\u003cbr\u003ePoint ms: 1.293\u003cbr\u003eRange ms: 1.507"],"x":[1.265646555542899],"y":[1.293],"z":[1.507],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 8,421,376\u003cbr\u003eInsert (10\u207b\u2075 s): 1.266\u003cbr\u003ePoint ms: 1.293\u003cbr\u003eRange ms: 1.507"],"x":[1.265646555542899],"y":[1.293],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 8,421,376\u003cbr\u003eInsert (10\u207b\u2075 s): 1.266\u003cbr\u003ePoint ms: 1.293\u003cbr\u003eRange ms: 1.507"],"x":[1.265646555542899],"y":[1.507],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 8,421,376\u003cbr\u003eInsert (10\u207b\u2075 s): 1.266\u003cbr\u003ePoint ms: 1.293\u003cbr\u003eRange ms: 1.507"],"x":[1.293],"y":[1.507],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":1,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 6,553,600\u003cbr\u003eInsert (10\u207b\u2075 s): 4.461\u003cbr\u003ePoint ms: 0.860\u003cbr\u003eRange ms: 1.019"],"x":[4.460701222232135],"y":[0.86],"z":[1.019],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 6,553,600\u003cbr\u003eInsert (10\u207b\u2075 s): 4.461\u003cbr\u003ePoint ms: 0.860\u003cbr\u003eRange ms: 1.019"],"x":[4.460701222232135],"y":[0.86],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 6,553,600\u003cbr\u003eInsert (10\u207b\u2075 s): 4.461\u003cbr\u003ePoint ms: 0.860\u003cbr\u003eRange ms: 1.019"],"x":[4.460701222232135],"y":[1.019],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 6,553,600\u003cbr\u003eInsert (10\u207b\u2075 s): 4.461\u003cbr\u003ePoint ms: 0.860\u003cbr\u003eRange ms: 1.019"],"x":[0.86],"y":[1.019],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":1,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 8,208,384\u003cbr\u003eInsert (10\u207b\u2075 s): 3.750\u003cbr\u003ePoint ms: 0.963\u003cbr\u003eRange ms: 1.431"],"x":[3.750234389649353],"y":[0.963],"z":[1.431],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 8,208,384\u003cbr\u003eInsert (10\u207b\u2075 s): 3.750\u003cbr\u003ePoint ms: 0.963\u003cbr\u003eRange ms: 1.431"],"x":[3.750234389649353],"y":[0.963],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 8,208,384\u003cbr\u003eInsert (10\u207b\u2075 s): 3.750\u003cbr\u003ePoint ms: 0.963\u003cbr\u003eRange ms: 1.431"],"x":[3.750234389649353],"y":[1.431],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 8,208,384\u003cbr\u003eInsert (10\u207b\u2075 s): 3.750\u003cbr\u003ePoint ms: 0.963\u003cbr\u003eRange ms: 1.431"],"x":[0.963],"y":[1.431],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":1,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 2,369,539\u003cbr\u003eInsert (10\u207b\u2075 s): 3.733\u003cbr\u003ePoint ms: 0.909\u003cbr\u003eRange ms: 1.164"],"x":[3.7331541419345204],"y":[0.909],"z":[1.164],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 2,369,539\u003cbr\u003eInsert (10\u207b\u2075 s): 3.733\u003cbr\u003ePoint ms: 0.909\u003cbr\u003eRange ms: 1.164"],"x":[3.7331541419345204],"y":[0.909],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 2,369,539\u003cbr\u003eInsert (10\u207b\u2075 s): 3.733\u003cbr\u003ePoint ms: 0.909\u003cbr\u003eRange ms: 1.164"],"x":[3.7331541419345204],"y":[1.164],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 2,369,539\u003cbr\u003eInsert (10\u207b\u2075 s): 3.733\u003cbr\u003ePoint ms: 0.909\u003cbr\u003eRange ms: 1.164"],"x":[0.909],"y":[1.164],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":1,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 2,373,265\u003cbr\u003eInsert (10\u207b\u2075 s): 1.211\u003cbr\u003ePoint ms: 1.107\u003cbr\u003eRange ms: 1.154"],"x":[1.2106830673866196],"y":[1.107],"z":[1.154],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 2,373,265\u003cbr\u003eInsert (10\u207b\u2075 s): 1.211\u003cbr\u003ePoint ms: 1.107\u003cbr\u003eRange ms: 1.154"],"x":[1.2106830673866196],"y":[1.107],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 2,373,265\u003cbr\u003eInsert (10\u207b\u2075 s): 1.211\u003cbr\u003ePoint ms: 1.107\u003cbr\u003eRange ms: 1.154"],"x":[1.2106830673866196],"y":[1.154],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 100,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 2,373,265\u003cbr\u003eInsert (10\u207b\u2075 s): 1.211\u003cbr\u003ePoint ms: 1.107\u003cbr\u003eRange ms: 1.154"],"x":[1.107],"y":[1.154],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":1,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 52,510,720\u003cbr\u003eInsert (10\u207b\u2075 s): 2.388\u003cbr\u003ePoint ms: 0.846\u003cbr\u003eRange ms: 1.084"],"x":[2.388287836450049],"y":[0.846],"z":[1.084],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 52,510,720\u003cbr\u003eInsert (10\u207b\u2075 s): 2.388\u003cbr\u003ePoint ms: 0.846\u003cbr\u003eRange ms: 1.084"],"x":[2.388287836450049],"y":[0.846],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 52,510,720\u003cbr\u003eInsert (10\u207b\u2075 s): 2.388\u003cbr\u003ePoint ms: 0.846\u003cbr\u003eRange ms: 1.084"],"x":[2.388287836450049],"y":[1.084],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 52,510,720\u003cbr\u003eInsert (10\u207b\u2075 s): 2.388\u003cbr\u003ePoint ms: 0.846\u003cbr\u003eRange ms: 1.084"],"x":[0.846],"y":[1.084],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":1,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 73,531,392\u003cbr\u003eInsert (10\u207b\u2075 s): 0.696\u003cbr\u003ePoint ms: 0.881\u003cbr\u003eRange ms: 1.107"],"x":[0.6964709815365543],"y":[0.881],"z":[1.107],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 73,531,392\u003cbr\u003eInsert (10\u207b\u2075 s): 0.696\u003cbr\u003ePoint ms: 0.881\u003cbr\u003eRange ms: 1.107"],"x":[0.6964709815365543],"y":[0.881],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 73,531,392\u003cbr\u003eInsert (10\u207b\u2075 s): 0.696\u003cbr\u003ePoint ms: 0.881\u003cbr\u003eRange ms: 1.107"],"x":[0.6964709815365543],"y":[1.107],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"InnoDB","marker":{"color":"#636EFA","opacity":0,"size":6},"mode":"markers","name":"InnoDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 73,531,392\u003cbr\u003eInsert (10\u207b\u2075 s): 0.696\u003cbr\u003ePoint ms: 0.881\u003cbr\u003eRange ms: 1.107"],"x":[0.881],"y":[1.107],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":1,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 66,363,392\u003cbr\u003eInsert (10\u207b\u2075 s): 4.840\u003cbr\u003ePoint ms: 0.947\u003cbr\u003eRange ms: 0.984"],"x":[4.840036784279561],"y":[0.947],"z":[0.984],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 66,363,392\u003cbr\u003eInsert (10\u207b\u2075 s): 4.840\u003cbr\u003ePoint ms: 0.947\u003cbr\u003eRange ms: 0.984"],"x":[4.840036784279561],"y":[0.947],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 66,363,392\u003cbr\u003eInsert (10\u207b\u2075 s): 4.840\u003cbr\u003ePoint ms: 0.947\u003cbr\u003eRange ms: 0.984"],"x":[4.840036784279561],"y":[0.984],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 66,363,392\u003cbr\u003eInsert (10\u207b\u2075 s): 4.840\u003cbr\u003ePoint ms: 0.947\u003cbr\u003eRange ms: 0.984"],"x":[0.947],"y":[0.984],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":1,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 81,829,888\u003cbr\u003eInsert (10\u207b\u2075 s): 3.869\u003cbr\u003ePoint ms: 0.967\u003cbr\u003eRange ms: 1.145"],"x":[3.869370066553165],"y":[0.967],"z":[1.145],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 81,829,888\u003cbr\u003eInsert (10\u207b\u2075 s): 3.869\u003cbr\u003ePoint ms: 0.967\u003cbr\u003eRange ms: 1.145"],"x":[3.869370066553165],"y":[0.967],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 81,829,888\u003cbr\u003eInsert (10\u207b\u2075 s): 3.869\u003cbr\u003ePoint ms: 0.967\u003cbr\u003eRange ms: 1.145"],"x":[3.869370066553165],"y":[1.145],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"Aria","marker":{"color":"#EF553B","opacity":0,"size":6},"mode":"markers","name":"Aria","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 81,829,888\u003cbr\u003eInsert (10\u207b\u2075 s): 3.869\u003cbr\u003ePoint ms: 0.967\u003cbr\u003eRange ms: 1.145"],"x":[0.967],"y":[1.145],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":1,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 20,549,590\u003cbr\u003eInsert (10\u207b\u2075 s): 3.128\u003cbr\u003ePoint ms: 0.980\u003cbr\u003eRange ms: 1.348"],"x":[3.128421711246676],"y":[0.98],"z":[1.348],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 20,549,590\u003cbr\u003eInsert (10\u207b\u2075 s): 3.128\u003cbr\u003ePoint ms: 0.980\u003cbr\u003eRange ms: 1.348"],"x":[3.128421711246676],"y":[0.98],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 20,549,590\u003cbr\u003eInsert (10\u207b\u2075 s): 3.128\u003cbr\u003ePoint ms: 0.980\u003cbr\u003eRange ms: 1.348"],"x":[3.128421711246676],"y":[1.348],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 1\u003cbr\u003eEst. Bytes: 20,549,590\u003cbr\u003eInsert (10\u207b\u2075 s): 3.128\u003cbr\u003ePoint ms: 0.980\u003cbr\u003eRange ms: 1.348"],"x":[0.98],"y":[1.348],"type":"scatter"},{"hoverinfo":"text","hovertemplate":"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":1,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 20,547,706\u003cbr\u003eInsert (10\u207b\u2075 s): 1.110\u003cbr\u003ePoint ms: 0.965\u003cbr\u003eRange ms: 1.344"],"x":[1.1099395082967978],"y":[0.965],"z":[1.344],"type":"scatter3d"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 20,547,706\u003cbr\u003eInsert (10\u207b\u2075 s): 1.110\u003cbr\u003ePoint ms: 0.965\u003cbr\u003eRange ms: 1.344"],"x":[1.1099395082967978],"y":[0.965],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 20,547,706\u003cbr\u003eInsert (10\u207b\u2075 s): 1.110\u003cbr\u003ePoint ms: 0.965\u003cbr\u003eRange ms: 1.344"],"x":[1.1099395082967978],"y":[1.344],"type":"scatter"},{"hoverinfo":"skip","legendgroup":"ROCKSDB","marker":{"color":"#00CC96","opacity":0,"size":6},"mode":"markers","name":"ROCKSDB","showlegend":false,"text":["Rows: 1,000,000\u003cbr\u003eWriters: 4\u003cbr\u003eEst. Bytes: 20,547,706\u003cbr\u003eInsert (10\u207b\u2075 s): 1.110\u003cbr\u003ePoint ms: 0.965\u003cbr\u003eRange ms: 1.344"],"x":[0.965],"y":[1.344],"type":"scatter"}],"layout":{"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05}}},"scene":{"camera":{"eye":{"x":3.35,"y":3.35,"z":3.35}},"xaxis":{"title":{"font":{"size":12},"text":"Insert (10\u207b\u2075 s)"},"tickfont":{"size":10},"range":[0.28211440126225357,5.254393364553861],"nticks":9,"ticks":"outside","ticklen":3},"yaxis":{"title":{"font":{"size":12},"text":"Point ms"},"tickfont":{"size":10},"range":[0.7986,1.3674000000000002],"nticks":9,"ticks":"outside","ticklen":3},"zaxis":{"title":{"font":{"size":12},"text":"Range ms"},"tickfont":{"size":10},"range":[0.8288,2.5112],"nticks":9,"ticks":"outside","ticklen":3},"aspectmode":"cube","uirevision":true},"xaxis":{"tickfont":{"size":10},"visible":false,"nticks":9,"gridcolor":"#dce3ed","zeroline":false,"ticks":"outside","ticklen":3},"yaxis":{"tickfont":{"size":10},"visible":false,"nticks":9,"gridcolor":"#dce3ed","zeroline":false,"ticks":"outside","ticklen":3},"legend":{"title":{"text":"Engine"},"x":1.01,"y":1,"groupclick":"togglegroup"},"margin":{"l":10,"r":118,"t":80,"b":42,"autoexpand":false},"plot_bgcolor":"white","height":540,"updatemenus":[{"buttons":[{"args":[{"marker.opacity":[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],"hoverinfo":["text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip"],"hovertemplate":["%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null]},{"scene.domain.x":[0,1],"scene.domain.y":[0,1],"xaxis.visible":false,"yaxis.visible":false,"margin.l":10},[1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74]],"label":"3D","method":"update"},{"args":[{"marker.opacity":[0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0],"hoverinfo":["skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip"],"hovertemplate":[null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null]},{"scene.domain.x":[0,0.0025],"scene.domain.y":[0,0.0025],"xaxis.visible":true,"yaxis.visible":true,"margin.l":54,"xaxis.title.text":"Insert (10\u207b\u2075 s)","xaxis.range":[0.28211440126225357,5.254393364553861],"yaxis.title.text":"Point ms","yaxis.range":[0.7986,1.3674000000000002]},[1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74]],"label":"Insert\u002fPoint","method":"update"},{"args":[{"marker.opacity":[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],"hoverinfo":["skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip"],"hovertemplate":[null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null]},{"scene.domain.x":[0,0.0025],"scene.domain.y":[0,0.0025],"xaxis.visible":true,"yaxis.visible":true,"margin.l":54,"xaxis.title.text":"Insert (10\u207b\u2075 s)","xaxis.range":[0.28211440126225357,5.254393364553861],"yaxis.title.text":"Range ms","yaxis.range":[0.8288,2.5112]},[1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74]],"label":"Insert\u002fRange","method":"update"},{"args":[{"marker.opacity":[0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1],"hoverinfo":["skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text","skip","skip","skip","text"],"hovertemplate":[null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e",null,null,null,"%{text}\u003cextra\u003e%{fullData.name}\u003c\u002fextra\u003e"]},{"scene.domain.x":[0,0.0025],"scene.domain.y":[0,0.0025],"xaxis.visible":true,"yaxis.visible":true,"margin.l":54,"xaxis.title.text":"Point ms","xaxis.range":[0.7986,1.3674000000000002],"yaxis.title.text":"Range ms","yaxis.range":[0.8288,2.5112]},[1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74]],"label":"Point\u002fRange","method":"update"}],"direction":"right","font":{"size":11},"type":"buttons","x":0,"xanchor":"left","y":1.09,"yanchor":"top"},{"active":0,"buttons":[{"args":[{"x":[[4.18602704173469],[4.18602704173469],[4.18602704173469],[0.973],[3.148812897537628],[3.148812897537628],[3.148812897537628],[1.285],[4.462891060829205],[4.462891060829205],[4.462891060829205],[1.025],[4.468874290566206],[4.468874290566206],[4.468874290566206],[1.14],[3.9258793969849246],[3.9258793969849246],[3.9258793969849246],[1.32],[3.3970853008119035],[3.3970853008119035],[3.3970853008119035],[0.995]]},[1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26]],"args2":[{"x":[[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null]]},[1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26]],"label":"Rows: 10,000","method":"restyle"}],"type":"buttons","x":1.01,"xanchor":"left","y":0.71,"yanchor":"top"},{"active":0,"buttons":[{"args":[{"x":[[2.906723250879284],[2.906723250879284],[2.906723250879284],[1.022],[1.265646555542899],[1.265646555542899],[1.265646555542899],[1.293],[4.460701222232135],[4.460701222232135],[4.460701222232135],[0.86],[3.750234389649353],[3.750234389649353],[3.750234389649353],[0.963],[3.7331541419345204],[3.7331541419345204],[3.7331541419345204],[0.909],[1.2106830673866196],[1.2106830673866196],[1.2106830673866196],[1.107]]},[27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50]],"args2":[{"x":[[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null]]},[27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50]],"label":"Rows: 100,000","method":"restyle"}],"type":"buttons","x":1.01,"xanchor":"left","y":0.61,"yanchor":"top"},{"active":0,"buttons":[{"args":[{"x":[[2.388287836450049],[2.388287836450049],[2.388287836450049],[0.846],[0.6964709815365543],[0.6964709815365543],[0.6964709815365543],[0.881],[4.840036784279561],[4.840036784279561],[4.840036784279561],[0.947],[3.869370066553165],[3.869370066553165],[3.869370066553165],[0.967],[3.128421711246676],[3.128421711246676],[3.128421711246676],[0.98],[1.1099395082967978],[1.1099395082967978],[1.1099395082967978],[0.965]]},[51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74]],"args2":[{"x":[[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null]]},[51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74]],"label":"Rows: 1M","method":"restyle"}],"type":"buttons","x":1.01,"xanchor":"left","y":0.51,"yanchor":"top"},{"active":0,"buttons":[{"args":[{"y":[[0.973],[0.973],[1.488],[1.488],[1.025],[1.025],[0.969],[0.969],[1.32],[1.32],[1.416],[1.416],[1.022],[1.022],[1.286],[1.286],[0.86],[0.86],[1.019],[1.019],[0.909],[0.909],[1.164],[1.164],[0.846],[0.846],[1.084],[1.084],[0.947],[0.947],[0.984],[0.984],[0.98],[0.98],[1.348],[1.348]]},[1,2,3,4,10,11,12,13,19,20,21,22,27,28,29,30,35,36,37,38,43,44,45,46,51,52,53,54,59,60,61,62,67,68,69,70]],"args2":[{"y":[[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null]]},[1,2,3,4,10,11,12,13,19,20,21,22,27,28,29,30,35,36,37,38,43,44,45,46,51,52,53,54,59,60,61,62,67,68,69,70]],"label":"Writers: 1","method":"restyle"}],"type":"buttons","x":1.01,"xanchor":"left","y":0.4099999999999999,"yanchor":"top"},{"active":0,"buttons":[{"args":[{"y":[[1.285],[1.285],[1.363],[1.363],[1.14],[1.14],[1.28],[1.28],[0.995],[0.995],[2.371],[2.371],[1.293],[1.293],[1.507],[1.507],[0.963],[0.963],[1.431],[1.431],[1.107],[1.107],[1.154],[1.154],[0.881],[0.881],[1.107],[1.107],[0.967],[0.967],[1.145],[1.145],[0.965],[0.965],[1.344],[1.344]]},[5,6,7,8,14,15,16,17,23,24,25,26,31,32,33,34,39,40,41,42,47,48,49,50,55,56,57,58,63,64,65,66,71,72,73,74]],"args2":[{"y":[[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null]]},[5,6,7,8,14,15,16,17,23,24,25,26,31,32,33,34,39,40,41,42,47,48,49,50,55,56,57,58,63,64,65,66,71,72,73,74]],"label":"Writers: 4","method":"restyle"}],"type":"buttons","x":1.01,"xanchor":"left","y":0.30999999999999994,"yanchor":"top"}]}};
+    const draw = library => {
+        const plotly = library?.newPlot ? library : window.Plotly;
+        return plotly.newPlot(chart, figure.data, figure.layout, {responsive: true})
+        .then(() => {
+            let delta = 0, frame = 0;
+            chart.addEventListener("wheel", event => {
+                if (chart.layout.xaxis.visible || !event.target.closest(".gl-container")) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                delta += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
+                if (frame) return;
+                frame = requestAnimationFrame(() => {
+                    const scene = chart._fullLayout.scene._scene;
+                    const eye = scene?.getCamera()?.eye ?? chart.layout.scene.camera.eye;
+                    const distance = Math.hypot(eye.x, eye.y, eye.z);
+                    const step = Math.max(-24, Math.min(24, delta));
+                    const next = Math.max(0.8, Math.min(12, distance * Math.exp(0.02 * step)));
+                    const scale = next / distance;
+                    delta = frame = 0;
+                    plotly.relayout(chart, {"scene.camera.eye": {
+                        x: eye.x * scale, y: eye.y * scale, z: eye.z * scale
+                    }});
+                });
+            }, {capture: true, passive: false});
+        });
+    };
+
+    if (window.Plotly) {
+        draw(window.Plotly);
+    } else if (window.requirejs && window.define?.amd) {
+        window.requirejs.config({paths: {plotly: "https://cdn.plot.ly/plotly-4.1.1.min"}});
+        window.requirejs(["plotly"], draw);
+    } else {
+        const script = document.createElement("script");
+        script.src = "https://cdn.plot.ly/plotly-4.1.1.min.js";
+        script.onload = () => draw(window.Plotly);
+        chart.parentElement.appendChild(script);
+    }
+})();
+</script>
+</div>
+</div>
+</section>
+<section id="interpreting-the-results" class="level2">
+<h2 class="anchored" data-anchor-id="interpreting-the-results">4. Interpreting the results</h2>
+<p>The saved run covers three engines, three dataset sizes, and one or four writers. MyRocks appears as <strong>ROCKSDB</strong> in the output.</p>
+<section id="insert-throughput-and-writer-count" class="level3">
+<h3 class="anchored" data-anchor-id="insert-throughput-and-writer-count">Insert throughput and writer count</h3>
+<ol type="1">
+<li><strong>Hypothesis - insert throughput:</strong> MyRocks may lead on inserts because its LSM tree buffers writes and flushes them in batches.</li>
+<li><strong>Hypothesis - writer scaling:</strong> InnoDB and MyRocks should benefit more from four writers than Aria, whose table-level locks can limit concurrent inserts.</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Rows</th>
+<th style="text-align: right;">InnoDB speedup</th>
+<th style="text-align: right;">Aria speedup</th>
+<th style="text-align: right;">MyRocks speedup</th>
+<th style="text-align: left;">Fastest with 4 writers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">10,000</td>
+<td style="text-align: right;">1.33×</td>
+<td style="text-align: right;">1.00×</td>
+<td style="text-align: right;">1.16×</td>
+<td style="text-align: left;">InnoDB, 31,758 rows/s</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">2.30×</td>
+<td style="text-align: right;">1.19×</td>
+<td style="text-align: right;">3.08×</td>
+<td style="text-align: left;">MyRocks, 82,598 rows/s</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,000,000</td>
+<td style="text-align: right;">3.43×</td>
+<td style="text-align: right;">1.25×</td>
+<td style="text-align: right;">2.82×</td>
+<td style="text-align: left;">InnoDB, 143,581 rows/s</td>
+</tr>
+</tbody>
+</table>
+<p>Speedup is four-writer throughput divided by one-writer throughput.</p>
+<ol type="1">
+<li><strong>Insert throughput - partly supported:</strong> MyRocks led at 10,000 rows with one writer and at 100,000 rows with four. InnoDB led at one million rows with both writer counts. The leader depended on both settings.</li>
+<li><strong>Writer scaling - supported in this run:</strong> Both engines gained more than Aria at every size. Their largest gains came in the larger runs. The timer includes connection setup, which larger runs can spread across more rows.</li>
+</ol>
+</section>
+<section id="lookup-latency-and-estimated-storage" class="level3">
+<h3 class="anchored" data-anchor-id="lookup-latency-and-estimated-storage">Lookup latency and estimated storage</h3>
+<ol start="3" type="1">
+<li><strong>Hypothesis - indexed reads:</strong> InnoDB and Aria should be competitive on primary-key and short range lookups because their tree indexes can locate the matching rows efficiently.</li>
+<li><strong>Hypothesis - storage:</strong> MyRocks should have the smallest estimated table-and-index size because of its LSM layout and compression.</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Engine at 1,000,000 rows, 4 writers</th>
+<th style="text-align: right;">Point (ms)</th>
+<th style="text-align: right;">Range (ms)</th>
+<th style="text-align: right;">Est. table and indexes (MB)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">InnoDB</td>
+<td style="text-align: right;">0.881</td>
+<td style="text-align: right;">1.107</td>
+<td style="text-align: right;">73.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Aria</td>
+<td style="text-align: right;">0.967</td>
+<td style="text-align: right;">1.145</td>
+<td style="text-align: right;">81.83</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MyRocks</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">1.344</td>
+<td style="text-align: right;">20.55</td>
+</tr>
+</tbody>
+</table>
+<ol start="3" type="1">
+<li><strong>Indexed reads - generally supported:</strong> InnoDB had the fastest point and range lookups at one million rows with four writers. Aria led range lookups at all three sizes with one writer. MyRocks also led the point lookup at 10,000 rows and the range lookup at 100,000 rows with four writers.</li>
+<li><strong>Storage - supported across all settings:</strong> MyRocks had the smallest estimate in all six row-count and writer-count combinations. At one million rows and four writers it used about 72% less estimated space than InnoDB and 75% less than Aria. The 20 repeating messages in this dataset make it amenable to compression.</li>
+</ol>
+<p><strong>Scope of the comparison</strong></p>
+<ul>
+<li>Each setting was run once. Latencies are averages over sampled queries, and each range lookup returned 25 rows at every table size.</li>
+<li>Storage figures come from MariaDB’s table and index statistics. Aria ran in crash-safe PAGE mode, with different rollback guarantees from InnoDB and MyRocks.</li>
+</ul>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
